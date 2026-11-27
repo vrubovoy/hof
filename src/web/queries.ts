@@ -3,7 +3,7 @@
 // when the browser thinks it is offline, and data always asked again before a view is shown.
 
 import { QueryClient } from '@tanstack/react-query';
-import type { HistoryData, PouchData, PouchesData } from '../saeckel/data.ts';
+import { loadStylesheet, type Module } from './styles.ts';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,7 +15,6 @@ export const queryClient = new QueryClient({
 // The session is over (401): what is in memory goes, and the browser loads the address itself —
 // the server leads it to the sign-in.
 export class SessionOver extends Error {}
-export class NotFound extends Error {}
 // The server serves another bundle than this page runs (a new version is out): the browser loads
 // the next page whole, with the new bundle.
 export class Outdated extends Error {}
@@ -23,33 +22,46 @@ export class Outdated extends Error {}
 const ownBundle = () =>
   document.querySelector('script[src*="/build/app.js"]')?.getAttribute('src') ?? null;
 
-async function readJson<T>(url: string, signal: AbortSignal): Promise<T> {
+// The JSON of a view. Its answer names the stylesheet of the module the view belongs to
+// (Hof-Css); it is loaded, switched off, before the data is given to the view, so that the view
+// and its stylesheet come together.
+async function readJson(url: string, module: Module, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
   const bundle = response.headers.get('Hof-Bundle');
   if (bundle !== null && bundle !== ownBundle()) throw new Outdated();
   if (response.status === 401) throw new SessionOver();
-  if (response.status === 404) throw new NotFound();
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return (await response.json()) as T;
+  const css = response.headers.get('Hof-Css');
+  const [data] = await Promise.all([
+    response.json() as Promise<unknown>,
+    css === null ? null : loadStylesheet(module, css),
+  ]);
+  return data;
 }
 
-// A view of the way and its data: the key in the cache and where the JSON comes from.
-export type ViewQuery =
-  | { view: 'pouches'; key: readonly unknown[]; url: string }
-  | { view: 'pouch'; key: readonly unknown[]; url: string }
-  | { view: 'history'; key: readonly unknown[]; url: string };
+// A view of the way: the key of its data in the cache, where the JSON comes from, and the module
+// whose stylesheet it is drawn with.
+export interface ViewQuery {
+  key: readonly unknown[];
+  url: string;
+  module: Module;
+}
 
 // The address of a page → the query of its view; null for an address the views do not have
 // (the browser opens it itself).
 export function viewQuery(pathname: string, search: string): ViewQuery | null {
-  if (pathname === '/saeckel/')
-    return { view: 'pouches', key: ['pouches'], url: '/saeckel/data/pouches' };
+  if (pathname === '/') return { key: ['court'], url: '/data/court', module: 'core' };
+  if (pathname === '/saeckel/') {
+    return { key: ['pouches'], url: '/saeckel/data/pouches', module: 'saeckel' };
+  }
   const pouch = /^\/saeckel\/pouches\/(\d+)$/.exec(pathname);
   if (pouch) {
-    return { view: 'pouch', key: ['pouch', pouch[1]], url: `/saeckel/data/pouches/${pouch[1]}` };
+    const url = `/saeckel/data/pouches/${pouch[1]}`;
+    return { key: ['pouch', pouch[1]], url, module: 'saeckel' };
   }
   if (pathname === '/saeckel/history') {
-    return { view: 'history', key: ['history', search], url: `/saeckel/data/history${search}` };
+    const url = `/saeckel/data/history${search}`;
+    return { key: ['history', search], url, module: 'saeckel' };
   }
   return null;
 }
@@ -60,9 +72,7 @@ export function viewQuery(pathname: string, search: string): ViewQuery | null {
 export function freshView(query: ViewQuery, signal: AbortSignal) {
   return queryClient.fetchQuery({
     queryKey: query.key,
-    queryFn: () => readJson<unknown>(query.url, signal),
+    queryFn: () => readJson(query.url, query.module, signal),
     staleTime: 0,
   });
 }
-
-export type { HistoryData, PouchData, PouchesData };

@@ -10,14 +10,15 @@
 // Säckel. Paths that are not routes of Säckel end in the common 404, with or without a session.
 
 import { Hono, type MiddlewareHandler } from 'hono';
-import { html, raw } from 'hono/html';
+import { html } from 'hono/html';
 import type { HtmlEscapedString } from 'hono/utils/html';
 import { join } from 'node:path';
 import { DatabaseError, type Pool, type PoolClient } from 'pg';
 import { staticFolder } from '../static.ts';
+import { dataScript } from '../embed.ts';
 import {
-  embedJson,
-  type ViewData,
+  type SaeckelPictures,
+  type SaeckelViewData,
   type ColumnData,
   type HistoryData,
   type MovementData,
@@ -367,13 +368,13 @@ function page(title: string, body: HtmlEscapedString | Promise<HtmlEscapedString
 }
 
 // Prototype B of M14 (Issue #167): the shell of an address of the way — Мешки, a pouch, Летопись.
-// No markup of the view: the React bundle draws it from the data embedded here (data.ts,
-// embedJson), with the pictures it names. The picture of the treasury is preloaded, so that it
+// No markup of the view: the React bundle draws it from the data embedded here (data.ts and
+// src/embed.ts), with the pictures it names. The picture of the treasury is preloaded, so that it
 // comes while the bundle does. fx-head.js and fx.js of Hof are those of every page: the music,
 // the sounds, «Анимации», the cat and the chest live in this document outside React, so the way
 // between the views keeps one player. data-session: fx.js asks whether the session is still there
 // (M11.6); it looks for the attribute when it starts, before React has drawn anything.
-const PICTURES = {
+const PICTURES: SaeckelPictures = {
   scene: asset('img/scene-treasury-band.webp'),
   scene2x: asset('img/scene-treasury-band@2x.webp'),
   mark: asset('img/hof-mark.svg'),
@@ -396,14 +397,14 @@ const PICTURES = {
   ),
 };
 
-function shellPage(title: string, data: ViewData) {
+function shellPage(title: string, data: SaeckelViewData) {
   return html`<!doctype html>
     <html lang="ru">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>${title}</title>
-        <link rel="stylesheet" href="${asset('saeckel.css')}" />
+        <link rel="stylesheet" href="${asset('saeckel.css')}" data-module="saeckel" />
         <link rel="icon" href="${asset('img/hof-mark.svg')}" type="image/svg+xml" />
         <link
           rel="preload"
@@ -419,12 +420,7 @@ function shellPage(title: string, data: ViewData) {
       </head>
       <body>
         <div id="app" data-session></div>
-        <script type="application/json" id="hof-data">
-          ${raw(embedJson(data))}
-        </script>
-        <script type="application/json" id="hof-pictures">
-          ${raw(embedJson(PICTURES))}
-        </script>
+        ${dataScript(data)}
       </body>
     </html>`;
 }
@@ -1819,14 +1815,18 @@ export function createSaeckelApp(
             { balance: listed.balance, movements: await recentMovements(listed.id, userId) },
             false,
           );
-    return { column: columnData(column), first };
+    return { pictures: PICTURES, column: columnData(column), first };
   }
 
   async function pouchData(idInPath: string, userId: number): Promise<PouchData | null> {
     const pouch = await findPouch(idInPath, userId);
     if (pouch === null) return null;
     const state = await pouchState(pouch.id, userId);
-    return { column: columnData(await columnOf(userId)), pane: paneData(pouch, state, true) };
+    return {
+      pictures: PICTURES,
+      column: columnData(await columnOf(userId)),
+      pane: paneData(pouch, state, true),
+    };
   }
 
   async function historyView(
@@ -1860,6 +1860,7 @@ export function createSaeckelApp(
   }
 
   const historyData = (view: HistoryView): HistoryData => ({
+    pictures: PICTURES,
     empty: view.operations.length === 0 && view.page === 1 && view.pouch === null,
     page: view.page,
     pouch: view.pouch,
@@ -1888,8 +1889,10 @@ export function createSaeckelApp(
   const signedInJson: MiddlewareHandler<SaeckelEnv> = async (c, next) => {
     const user = await currentUser(c.req.raw);
     c.header('Cache-Control', 'no-store');
-    // The bundle this server serves: a view of an older one loads the next page whole.
+    // The bundle this server serves: a view of an older one loads the next page whole. The
+    // stylesheet of the views of Säckel, switched on when one of them is put in place.
     c.header('Hof-Bundle', coreScripts.app);
+    c.header('Hof-Css', asset('saeckel.css'));
     if (user === null) return c.json({ error: 'session' }, 401);
     c.set('user', user);
     await next();
@@ -1908,9 +1911,7 @@ export function createSaeckelApp(
   });
 
   saeckel.get('/saeckel/', signedIn, async (c) =>
-    c.html(
-      shellPage('Säckel — мешки', { view: 'pouches', data: await pouchesData(c.get('user').id) }),
-    ),
+    c.html(shellPage('Säckel — мешки', await pouchesData(c.get('user').id))),
   );
 
   // Registered before /saeckel/pouches/:id, which would match it too.
@@ -1957,8 +1958,7 @@ export function createSaeckelApp(
   saeckel.get('/saeckel/pouches/:id', signedIn, async (c) => {
     const data = await pouchData(c.req.param('id'), c.get('user').id);
     if (data === null) return c.notFound();
-    const id = data.pane.pouch.id;
-    return c.html(shellPage(`Säckel — ${data.pane.pouch.name}`, { view: 'pouch', id, data }));
+    return c.html(shellPage(`Säckel — ${data.pane.pouch.name}`, data));
   });
 
   // An expense (§4.1, §4.8): the pouch, then the form, then one transaction that locks the row
@@ -2261,10 +2261,7 @@ export function createSaeckelApp(
   saeckel.get('/saeckel/history', signedIn, async (c) => {
     const view = await historyView(c.req.query('page'), c.req.query('pouch'), c.get('user').id);
     if (view === null) return c.notFound();
-    const search = new URL(c.req.url).search;
-    return c.html(
-      shellPage('Säckel — летопись', { view: 'history', search, data: historyData(view) }),
-    );
+    return c.html(shellPage('Säckel — летопись', historyData(view)));
   });
 
   // The place in «Летопись» a record was opened from (M13.6), as the address or a form of the

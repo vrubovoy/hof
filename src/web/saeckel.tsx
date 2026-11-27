@@ -2,58 +2,20 @@
 // React components drawing the markup of the HTML pages of src/saeckel/app.ts, on saeckel.css.
 // Forms are still the browser's (M14.5): they post as before and the page of the server comes.
 
-import { useSuspenseQuery } from '@tanstack/react-query';
-import type { AnchorHTMLAttributes, ReactNode } from 'react';
-import { useHref, useLinkClickHandler, useParams, useSearchParams } from 'react-router';
+import type { ReactNode } from 'react';
+import { useParams, useSearchParams } from 'react-router';
+import { Link, useView } from './links.tsx';
 import type {
   ColumnData,
   HistoryData,
   PouchData,
   PouchesData,
   PouchPaneData,
+  SaeckelPictures,
 } from '../saeckel/data.ts';
-import { viewQuery } from './queries.ts';
 import { ViewPlace } from './way.tsx';
 
-// The pictures of Säckel the views name: their addresses with versions come from the shell.
-export interface Pictures {
-  scene: string;
-  scene2x: string;
-  mark: string;
-  chest: string;
-  emptySaeckel: string;
-  emptyHistory: string;
-  sprig: string;
-  corner: string;
-  signs: { key: string; word: string; src: string; chosen: boolean }[];
-  blots: Record<string, string>;
-}
-
-// A link of the views: the markup of M13 (class, href, then the rest), followed by React Router.
-// Link of React Router puts href after the other attributes; the pages keep their order.
-function Link({
-  to,
-  className,
-  children,
-  ...rest
-}: { to: string } & AnchorHTMLAttributes<HTMLAnchorElement> & Record<`data-${string}`, string>) {
-  const href = useHref(to);
-  const follow = useLinkClickHandler(to);
-  return (
-    <a className={className} href={href} {...rest} onClick={follow}>
-      {children}
-    </a>
-  );
-}
-
-// The data of a view: the way has put it in the cache before the view is shown.
-function useView<T>(pathname: string, search = ''): T {
-  const query = viewQuery(pathname, search)!;
-  return useSuspenseQuery<T>({
-    queryKey: query.key,
-    queryFn: () => Promise.reject(new Error('not loaded')),
-  }).data;
-}
+type Pictures = SaeckelPictures;
 
 function Blot({ pictures, file, place }: { pictures: Pictures; file: string; place: string }) {
   return (
@@ -120,10 +82,10 @@ function Frame({ pictures, tab, back, column, children }: FrameProps) {
           draggable="false"
           fetchPriority="high"
         />
-        <a className="sk-gate sk-court" href="/" data-fx="door">
+        <Link className="sk-gate sk-court" to="/" data-fx="door">
           <img src={pictures.mark} width="22" height="22" alt="" draggable="false" />
           Двор
-        </a>
+        </Link>
         {below && (
           <Link className="sk-gate sk-back" to={back.href} data-fx="flip-back">
             <span>{back.text}</span>
@@ -363,8 +325,9 @@ const POUCH_BLOTS = [
   ['ink-drip', 'blot-pouches-drip'],
 ] as const;
 
-export function PouchesView({ pictures }: { pictures: Pictures }) {
+export function PouchesView() {
   const data = useView<PouchesData>('/saeckel/');
+  const { pictures } = data;
   return (
     <ViewPlace title="Säckel — мешки">
       <Frame
@@ -390,9 +353,10 @@ export function PouchesView({ pictures }: { pictures: Pictures }) {
   );
 }
 
-export function PouchView({ pictures }: { pictures: Pictures }) {
+export function PouchView() {
   const { id = '' } = useParams();
   const data = useView<PouchData>(`/saeckel/pouches/${id}`);
+  const { pictures } = data;
   const { pouch } = data.pane;
   return (
     <ViewPlace title={`Säckel — ${pouch.name}`}>
@@ -412,10 +376,11 @@ export function PouchView({ pictures }: { pictures: Pictures }) {
   );
 }
 
-export function HistoryView({ pictures }: { pictures: Pictures }) {
+export function HistoryView() {
   const [params] = useSearchParams();
   const search = params.size === 0 ? '' : `?${params.toString()}`;
   const data = useView<HistoryData>('/saeckel/history', search);
+  const { pictures } = data;
   return (
     <ViewPlace title="Säckel — летопись">
       <Frame pictures={pictures} tab="history">

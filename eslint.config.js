@@ -39,7 +39,9 @@ export default defineConfig(
     languageOptions: {
       sourceType: 'module',
       globals: {
+        AbortController: 'readonly',
         AudioContext: 'readonly',
+        CustomEvent: 'readonly',
         Audio: 'readonly',
         Element: 'readonly',
         Event: 'readonly',

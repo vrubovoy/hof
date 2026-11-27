@@ -1,5 +1,5 @@
 // Prototype B of M14 (Issue #167): what the JSON reads of Säckel give the React views of the way —
-// Мешки, a pouch and Летопись. Amounts and dates come formatted by the server, by the same
+// Мешки, a pouch and Летопись — and what the shell of such an address embeds. Amounts and dates come formatted by the server, by the same
 // functions as its HTML pages (one moneyFormat, the dates of Säckel): the browser shows them and
 // computes nothing. Pictures come as the addresses of the static folder of Säckel, with versions.
 
@@ -50,12 +50,28 @@ export interface PouchPaneData {
   form: ExpenseFormData;
 }
 
+// The pictures the views of Säckel name, with their versions.
+export interface SaeckelPictures {
+  scene: string;
+  scene2x: string;
+  mark: string;
+  chest: string;
+  emptySaeckel: string;
+  emptyHistory: string;
+  sprig: string;
+  corner: string;
+  signs: { key: string; word: string; src: string; chosen: boolean }[];
+  blots: Record<string, string>;
+}
+
 export interface PouchesData {
+  pictures: SaeckelPictures;
   column: ColumnData;
   first: PouchPaneData | null;
 }
 
 export interface PouchData {
+  pictures: SaeckelPictures;
   column: ColumnData;
   pane: PouchPaneData;
 }
@@ -73,6 +89,7 @@ export interface HistoryRowData {
 }
 
 export interface HistoryData {
+  pictures: SaeckelPictures;
   empty: boolean;
   page: number;
   pouch: number | null;
@@ -84,18 +101,4 @@ export interface HistoryData {
 }
 
 // The data of the view a shell is drawn for, embedded into it (src/saeckel/app.ts).
-export type ViewData =
-  | { view: 'pouches'; data: PouchesData }
-  | { view: 'pouch'; id: number; data: PouchData }
-  | { view: 'history'; search: string; data: HistoryData };
-
-// JSON inside <script type="application/json">: nothing in it may end the element, open a comment
-// or be read as an HTML entity, and the two line separators JavaScript once refused stay escaped.
-export function embedJson(value: unknown): string {
-  return JSON.stringify(value)
-    .replaceAll('<', '\\u003c')
-    .replaceAll('>', '\\u003e')
-    .replaceAll('&', '\\u0026')
-    .replaceAll(' ', '\\u2028')
-    .replaceAll(' ', '\\u2029');
-}
+export type SaeckelViewData = PouchesData | PouchData | HistoryData;
