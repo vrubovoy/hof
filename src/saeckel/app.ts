@@ -15,6 +15,17 @@ import type { HtmlEscapedString } from 'hono/utils/html';
 import { join } from 'node:path';
 import { DatabaseError, type Pool, type PoolClient } from 'pg';
 import { staticFolder } from '../static.ts';
+import { dataScript } from '../embed.ts';
+import {
+  type SaeckelPictures,
+  type SaeckelViewData,
+  type ColumnData,
+  type HistoryData,
+  type MovementData,
+  type PouchData,
+  type PouchesData,
+  type PouchPaneData,
+} from './data.ts';
 import { EARLIEST, dateForField, dateForList, parseDate, today, yearLater } from './dates.ts';
 import {
   AMOUNT_MAX_CENTS,
@@ -46,6 +57,8 @@ export interface SaeckelSettings {
 export interface CoreScripts {
   head: string;
   effects: string;
+  // Prototype B of M14: the bundle of the React views (src/build.ts).
+  app: string;
 }
 
 type SaeckelEnv = { Variables: { user: SaeckelUser } };
@@ -56,7 +69,7 @@ export const saeckelStatic = staticFolder('/saeckel/static/', join(import.meta.d
 const asset = saeckelStatic.url;
 
 // The scripts of Core on every page: set once, by createSaeckelApp.
-let coreScripts: CoreScripts = { head: '', effects: '' };
+let coreScripts: CoreScripts = { head: '', effects: '', app: '' };
 // The time zone of the installation, for the calendar of a date field (M13.5): set once, by
 // createSaeckelApp.
 let installationTimeZone = 'UTC';
@@ -354,6 +367,66 @@ function page(title: string, body: HtmlEscapedString | Promise<HtmlEscapedString
     </html>`;
 }
 
+// Prototype B of M14 (Issue #167): the shell of an address of the way — Мешки, a pouch, Летопись.
+// No markup of the view: the React bundle draws it from the data embedded here (data.ts and
+// src/embed.ts), with the pictures it names. The picture of the treasury is preloaded, so that it
+// comes while the bundle does. fx-head.js and fx.js of Hof are those of every page: the music,
+// the sounds, «Анимации», the cat and the chest live in this document outside React, so the way
+// between the views keeps one player. data-session: fx.js asks whether the session is still there
+// (M11.6); it looks for the attribute when it starts, before React has drawn anything.
+const PICTURES: SaeckelPictures = {
+  scene: asset('img/scene-treasury-band.webp'),
+  scene2x: asset('img/scene-treasury-band@2x.webp'),
+  mark: asset('img/hof-mark.svg'),
+  chest: asset('img/emblem-chest-closed.webp'),
+  emptySaeckel: asset('img/empty-saeckel.webp'),
+  emptyHistory: asset('img/empty-history-closed.webp'),
+  sprig: asset('img/sprig-divider.webp'),
+  corner: asset('img/sprig-corner.webp'),
+  // The signs of a pouch for the form of the first one, the default one first chosen.
+  signs: (Object.keys(ICONS) as Icon[]).map((icon) => ({
+    key: icon,
+    word: ICONS[icon],
+    src: asset(`img/${SIGN_FILES[icon]}.webp`),
+    chosen: icon === DEFAULT_ICON,
+  })),
+  blots: Object.fromEntries(
+    ['ink-blot-medium', 'ink-blot-small', 'ink-splatter-a', 'ink-splatter-b', 'ink-drip'].map(
+      (file) => [file, asset(`img/${file}.webp`)],
+    ),
+  ),
+};
+
+function shellPage(title: string, data: SaeckelViewData) {
+  return html`<!doctype html>
+    <html lang="ru">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>${title}</title>
+        <link rel="stylesheet" href="${asset('saeckel.css')}" data-module="saeckel" />
+        <link rel="icon" href="${asset('img/hof-mark.svg')}" type="image/svg+xml" />
+        <link
+          rel="preload"
+          as="image"
+          href="${PICTURES.scene}"
+          imagesrcset="${PICTURES.scene} 1536w, ${PICTURES.scene2x} 3072w"
+          imagesizes="100vw"
+          fetchpriority="high"
+        />
+        <script src="${coreScripts.head}"></script>
+        <script type="module" src="${coreScripts.effects}"></script>
+        <script type="module" src="${asset('amount.js')}"></script>
+        <script type="module" src="${asset('calendar.js')}"></script>
+        <script type="module" src="${coreScripts.app}"></script>
+      </head>
+      <body>
+        <div id="app" data-session></div>
+        ${dataScript(data)}
+      </body>
+    </html>`;
+}
+
 // The frame of every page of Säckel (the prototypes Saeckel, SaeckelMobile,
 // PouchMobile). On a computer: the scene of the treasury room to the edges with «Двор» on
 // it, below it the ribbon, the two tabs and the motto, then the page — beside the column of
@@ -614,65 +687,6 @@ function pouchColumn(column: PouchColumn, money: MoneyFormat, place: ColumnPlace
     </div>`;
 }
 
-// Мешки, texts from the prototypes Saeckel, SaeckelMobile, SaeckelEmpty and
-// SaeckelEmptyMobile. The treasury is always there; the empty state is about the active
-// pouches, beside the treasury and the storeroom (M6.1: SaeckelEmpty has no treasury); on a
-// computer the picture and the form of the first pouch stand to the right of them; the cat of the
-// picture is decor of Hof (data-poke, M10.5) and sniffs at the pouches when pressed. With pouches,
-// the first of the list is open on the right of a computer, as in Saeckel; the phone has only
-// the list, its pouches open on their own pages (SaeckelMobile).
-function pouchesPage(
-  column: PouchColumn,
-  money: MoneyFormat,
-  first: { pouch: Pouch; view: PouchView } | null,
-) {
-  if (first !== null) {
-    return saeckelPage(
-      {
-        title: 'Säckel — мешки',
-        tab: 'pouches',
-        column: pouchColumn(column, money, { open: first.pouch.id, buttons: true }),
-      },
-      html`<div class="sk-main sk-first">${pouchPane(first.pouch, first.view, money, 2)}</div>
-        ${blot('ink-blot-medium', 'blot-pouches-medium')}
-        ${blot('ink-splatter-a', 'blot-pouches-splatter')} ${blot('ink-drip', 'blot-pouches-drip')}
-        ${blot('ink-blot-small', 'blot-pouches-small')}`,
-    );
-  }
-  return saeckelPage(
-    {
-      title: 'Säckel — мешки',
-      tab: 'pouches',
-      column: pouchColumn(column, money, { buttons: true }),
-    },
-    html`<div class="sk-main sk-empty">
-        <span class="vignette sniff" aria-hidden="true"
-          ><img src="${asset('img/empty-saeckel.webp')}" alt="" draggable="false" /><span
-            class="cat"
-            data-poke="sniff"
-          ></span
-        ></span>
-        <div class="sk-empty-text">
-          <h2 class="title">Мешков пока нет</h2>
-          <img class="sprig" src="${asset('img/sprig-divider.webp')}" alt="" draggable="false" />
-          <p class="muted">
-            Заведите первый мешок: «Продукты», «Квартира», «Транспорт». Траты берутся из мешка, а
-            остаток переходит дальше сам.
-          </p>
-          ${newPouchForm({ name: '', icon: DEFAULT_ICON })}
-        </div>
-      </div>
-      <img
-        class="sk-corner"
-        src="${asset('img/sprig-corner.webp')}"
-        alt=""
-        draggable="false"
-        loading="lazy"
-      />
-      ${blot('ink-blot-medium', 'blot-empty-medium')}`,
-  );
-}
-
 // «Новый мешок» (no picture of its own): the form on the right, in a frame drawn by pen, like the
 // forms of SaeckelForms; on the phone one column (IncomeMobile).
 function newPouchPage(form: NewPouchForm, column: PouchColumn, money: MoneyFormat) {
@@ -928,12 +942,17 @@ function assignPage(
 // larger than one record can hold is left out, and the form then asks for the amount. Only a
 // hint for the form: the debt may change before it is sent. M13.11: from the page of the pouch
 // and from «Изменить» it also names this pouch as the way back (`back`).
-function coverLink(pouchId: number, balance: number, back: boolean) {
-  if (balance >= 0) return '';
+function coverHref(pouchId: number, balance: number, back: boolean): string | null {
+  if (balance >= 0) return null;
   const debt = -balance;
   const amount =
     debt <= AMOUNT_MAX_CENTS ? `&amount=${encodeURIComponent(amountForField(debt))}` : '';
-  const href = `/saeckel/transfer?to=${pouchId}${amount}${back ? `&back=${pouchId}` : ''}`;
+  return `/saeckel/transfer?to=${pouchId}${amount}${back ? `&back=${pouchId}` : ''}`;
+}
+
+function coverLink(pouchId: number, balance: number, back: boolean) {
+  const href = coverHref(pouchId, balance, back);
+  if (href === null) return '';
   return html`<p class="cover">
     <a class="link" href="${href}">Покрыть из другого мешка</a>
   </p>`;
@@ -1118,157 +1137,6 @@ function placeFields(place: HistoryPlace | null) {
   return html`<input type="hidden" name="page" value="${place.page}" />${
       place.pouch === null ? '' : html`<input type="hidden" name="pouch" value="${place.pouch}" />`
     }`;
-}
-
-// One record of «Летопись» (the prototype SaeckelHistory): a row of the table — the date,
-// the pouches, the kind, the note, the amount and «›» to the record. On the phone the same row is a
-// line of HistoryMobile — the date and the amount, «pouch · kind», the note — and its link covers
-// the whole line: one link a record, named as before, described by its row. The kind is in its
-// own cell on a computer and after the pouches on the phone, where a transfer is «Переложено», as
-// HistoryMobile has it; CSS shows one of the two. An expense is red on the phone only, as the two
-// prototypes have it.
-function historyRow(operation: Operation, money: MoneyFormat, place: HistoryPlace) {
-  const kind = KIND_LABELS[operation.kind];
-  const phoneKind = operation.kind === 'transfer' ? 'Переложено' : kind;
-  return html`<tr id="op-${operation.id}">
-    <td class="h-date">${dateForField(operation.date)}</td>
-    <td class="h-pouch">
-      ${operationPouches(operation)}<span class="h-kind-phone"> · ${phoneKind}</span>
-    </td>
-    <td class="h-kind">${kind}</td>
-    <td class="h-note">${operation.note}</td>
-    <td class="${operation.kind === 'expense' ? 'h-sum neg' : 'h-sum'}">
-      ${signedAmount(operation, money)}
-    </td>
-    <td class="h-go">
-      <a
-        class="link-plain"
-        href="${recordHref(operation.id, place)}"
-        aria-label="Открыть запись"
-        aria-describedby="op-${operation.id}"
-        >›</a
-      >
-    </td>
-  </tr>`;
-}
-
-// «Летопись», texts from the prototypes SaeckelHistory, HistoryMobile and
-// SaeckelHistoryEmpty: the whole width under the tabs, no column of pouches. A filter by
-// pouch with «Показать» — without a script the list does not send the form itself — 50 records a
-// page, «Назад» and «Следующие 50». With no record at all, the empty page: the closed book, on the
-// phone above the text, as in SaeckelEmptyMobile. A pouch without records and a page past the
-// last one say so under the filter (no picture of their own). «Назад» and «Следующие 50» do not
-// turn the page: with «Звуки» the next one only rustles (data-fx="page").
-function historyPage(view: HistoryView, money: MoneyFormat) {
-  if (view.operations.length === 0 && view.page === 1 && view.pouch === null) {
-    return saeckelPage(
-      { title: 'Säckel — летопись', tab: 'history' },
-      html`<div class="sk-empty history-empty">
-          <img
-            class="vignette"
-            src="${asset('img/empty-history-closed.webp')}"
-            alt=""
-            draggable="false"
-          />
-          <div class="sk-empty-text">
-            <h2 class="title">Летопись пока пуста</h2>
-            <img class="sprig" src="${asset('img/sprig-divider.webp')}" alt="" draggable="false" />
-            <p class="muted">
-              Сюда ляжет каждый доход, трата и перекладывание — по порядку, с датой и заметкой.
-            </p>
-            <p class="empty-actions">
-              <a class="btn btn-ochre" href="/saeckel/income">Записать доход</a>
-              <a class="link" href="/saeckel/">К мешкам</a>
-            </p>
-          </div>
-        </div>
-        <img
-          class="sk-corner"
-          src="${asset('img/sprig-corner.webp')}"
-          alt=""
-          draggable="false"
-          loading="lazy"
-        />
-        ${blot('ink-blot-small', 'blot-history-empty')}`,
-    );
-  }
-  const none = view.page === 1 ? EMPTY_POUCH_HISTORY : PAST_LAST_PAGE;
-  const back = view.page > 1;
-  return saeckelPage(
-    { title: 'Säckel — летопись', tab: 'history' },
-    html`<div class="history-head">
-        <h2 class="title t-2 visually-hidden-phone">Летопись</h2>
-        <form class="history-filter" method="get" action="/saeckel/history">
-          <div class="field">
-            <label for="pouch">Мешок</label>
-            <span class="select">
-              <select id="pouch" name="pouch" class="input slim">
-                <option value="">Все мешки</option>
-                ${view.pouches.map(
-                  (pouch) =>
-                    html`<option
-                      value="${pouch.id}"
-                      ${pouch.id === view.pouch ? html`selected` : ''}
-                    >
-                      ${pouch.is_archived ? `${pouch.name} (в Кладовой)` : pouch.name}
-                    </option>`,
-                )}
-              </select>
-            </span>
-          </div>
-          <button type="submit" class="btn">Показать</button>
-        </form>
-      </div>
-      ${
-        view.operations.length > 0
-          ? html`<table class="table history">
-              <thead>
-                <tr>
-                  <th class="h-date">Дата</th>
-                  <th class="h-pouch">Мешок</th>
-                  <th class="h-kind">Запись</th>
-                  <th class="h-note">Заметка</th>
-                  <th class="h-sum">Сумма</th>
-                  <th class="h-go"></th>
-                </tr>
-              </thead>
-              <tbody>
-                ${view.operations.map((operation) =>
-                  historyRow(operation, money, { page: view.page, pouch: view.pouch }),
-                )}
-              </tbody>
-            </table>`
-          : html`<p class="muted history-none">${none}</p>`
-      }
-      ${
-        back || view.hasNext
-          ? html`<nav class="pages" aria-label="Страницы летописи">
-              ${
-                back
-                  ? html`<a
-                      class="btn"
-                      href="${historyHref(view.pouch, view.page - 1)}"
-                      data-fx="page"
-                      >Назад</a
-                    >`
-                  : ''
-              }
-              ${
-                view.hasNext
-                  ? html`<a
-                      class="btn"
-                      href="${historyHref(view.pouch, view.page + 1)}"
-                      data-fx="page"
-                      >Следующие 50</a
-                    >`
-                  : ''
-              }
-            </nav>`
-          : ''
-      }
-      ${blot('ink-blot-medium', 'blot-history-medium')}
-      ${blot('ink-splatter-b', 'blot-history-splatter')}`,
-  );
 }
 
 // Whether a pouch of the record is in the storeroom: then the record is not changed (§5.4).
@@ -1869,23 +1737,187 @@ export function createSaeckelApp(
   // of this user with the smallest id, the list is in that order — is open on the right, as in
   // Saeckel: its balance is the one the column has, only its last movements are read besides.
   // No choice is kept anywhere: no cookie, no address, nothing written.
-  saeckel.get('/saeckel/', signedIn, async (c) => {
-    const userId = c.get('user').id;
+  // Prototype B of M14 (Issue #167): the data of the views of the way as JSON (data.ts), read by
+  // the same queries as the HTML pages above and below, formatted by the same functions.
+  const sign = (stored: string) =>
+    asset(`img/${SIGN_FILES[parseIcon(stored) ?? DEFAULT_ICON]}.webp`);
+
+  const columnData = (column: PouchColumn): ColumnData => ({
+    treasury: money.format(column.treasury),
+    treasuryDebt: column.treasury < 0,
+    pouches: column.pouches.map((pouch) => ({
+      id: pouch.id,
+      name: pouch.name,
+      sign: sign(pouch.icon),
+      note: pouchNote(pouch, money),
+      balance: money.format(pouch.balance),
+      debt: pouch.balance < 0,
+    })),
+    stored: column.stored.map((pouch) => ({
+      id: pouch.id,
+      name: pouch.name,
+      sign: sign(pouch.icon),
+    })),
+  });
+
+  const movementData = (movement: Operation, pouchId: number): MovementData => {
+    const incoming = movement.toPouchId === pouchId;
+    return {
+      id: movement.id,
+      date: dateForList(movement.date),
+      kind:
+        movement.kind === 'expense'
+          ? 'Трата'
+          : movement.kind === 'assign'
+            ? 'из казны'
+            : incoming
+              ? `из мешка «${movement.fromName}»`
+              : `в мешок «${movement.toName}»`,
+      note: movement.note,
+      amount: incoming ? `+${money.format(movement.cents)}` : money.format(-movement.cents),
+      expense: movement.kind === 'expense',
+    };
+  };
+
+  const paneData = (
+    pouch: Pouch,
+    state: { balance: number; movements: readonly Operation[] },
+    back: boolean,
+  ): PouchPaneData => {
+    const todayDate = today(settings.timeZone, new Date());
+    return {
+      pouch: {
+        id: pouch.id,
+        name: pouch.name,
+        sign: sign(pouch.icon),
+        archived: pouch.is_archived,
+      },
+      balance: money.format(state.balance),
+      debt: state.balance < 0,
+      cover: pouch.is_archived ? null : coverHref(pouch.id, state.balance, back),
+      movements: state.movements.map((movement) => movementData(movement, pouch.id)),
+      form: {
+        symbol: money.symbol,
+        date: dateForField(todayDate),
+        today: todayDate,
+        earliest: EARLIEST,
+        latest: yearLater(todayDate),
+      },
+    };
+  };
+
+  async function pouchesData(userId: number): Promise<PouchesData> {
     const column = await columnOf(userId);
     const listed = column.pouches[0];
     const first =
       listed === undefined
         ? null
-        : {
-            pouch: { id: listed.id, name: listed.name, icon: listed.icon, is_archived: false },
-            view: {
-              balance: listed.balance,
-              movements: await recentMovements(listed.id, userId),
-              form: emptyEntryForm(),
-            },
-          };
-    return c.html(pouchesPage(column, money, first));
+        : paneData(
+            { id: listed.id, name: listed.name, icon: listed.icon, is_archived: false },
+            { balance: listed.balance, movements: await recentMovements(listed.id, userId) },
+            false,
+          );
+    return { pictures: PICTURES, column: columnData(column), first };
+  }
+
+  async function pouchData(idInPath: string, userId: number): Promise<PouchData | null> {
+    const pouch = await findPouch(idInPath, userId);
+    if (pouch === null) return null;
+    const state = await pouchState(pouch.id, userId);
+    return {
+      pictures: PICTURES,
+      column: columnData(await columnOf(userId)),
+      pane: paneData(pouch, state, true),
+    };
+  }
+
+  async function historyView(
+    pageQuery: string | undefined,
+    pouchQuery: string | undefined,
+    userId: number,
+  ): Promise<HistoryView | null> {
+    const page = parsePage(pageQuery);
+    if (page === null) return null;
+    const pouches = await pool.query<FilterPouch>(
+      'SELECT id, name, is_archived FROM pouches WHERE user_id = $1 ORDER BY is_archived, id',
+      [userId],
+    );
+    const wanted = pouchQuery ?? '';
+    const pouch = wanted === '' ? null : parseId(wanted);
+    if (wanted !== '' && !pouches.rows.some((own) => own.id === pouch)) return null;
+    // One more than a page: whether there is a next one.
+    const { rows } = await pool.query<OperationRow>(
+      `${OPERATIONS} AND ($2::int IS NULL OR o.from_pouch_id = $2 OR o.to_pouch_id = $2)
+        ORDER BY o.date DESC, o.id DESC
+        LIMIT ${HISTORY_PAGE_SIZE + 1} OFFSET $3`,
+      [userId, pouch, HISTORY_PAGE_SIZE * (page - 1)],
+    );
+    return {
+      operations: rows.slice(0, HISTORY_PAGE_SIZE).map(operationFrom),
+      page,
+      pouch,
+      pouches: pouches.rows,
+      hasNext: rows.length > HISTORY_PAGE_SIZE && page < HISTORY_LAST_PAGE,
+    };
+  }
+
+  const historyData = (view: HistoryView): HistoryData => ({
+    pictures: PICTURES,
+    empty: view.operations.length === 0 && view.page === 1 && view.pouch === null,
+    page: view.page,
+    pouch: view.pouch,
+    pouches: view.pouches.map((pouch) => ({
+      id: pouch.id,
+      label: pouch.is_archived ? `${pouch.name} (в Кладовой)` : pouch.name,
+    })),
+    rows: view.operations.map((operation) => ({
+      id: operation.id,
+      date: dateForField(operation.date),
+      pouches: operationPouches(operation),
+      kind: KIND_LABELS[operation.kind],
+      phoneKind: operation.kind === 'transfer' ? 'Переложено' : KIND_LABELS[operation.kind],
+      note: operation.note,
+      sum: signedAmount(operation, money),
+      expense: operation.kind === 'expense',
+      href: recordHref(operation.id, { page: view.page, pouch: view.pouch }),
+    })),
+    none: view.page === 1 ? EMPTY_POUCH_HISTORY : PAST_LAST_PAGE,
+    previous: view.page > 1 ? historyHref(view.pouch, view.page - 1) : null,
+    next: view.hasNext ? historyHref(view.pouch, view.page + 1) : null,
   });
+
+  // JSON of a signed-in person only: without a session 401, never the redirect to the sign-in
+  // a page gets — the view decides (a full load of the sign-in). no-store as for a page.
+  const signedInJson: MiddlewareHandler<SaeckelEnv> = async (c, next) => {
+    const user = await currentUser(c.req.raw);
+    c.header('Cache-Control', 'no-store');
+    // The bundle this server serves: a view of an older one loads the next page whole. The
+    // stylesheet of the views of Säckel, switched on when one of them is put in place.
+    c.header('Hof-Bundle', coreScripts.app);
+    c.header('Hof-Css', asset('saeckel.css'));
+    // The scripts of the views of Säckel (the groups of an amount, the calendar of a date field),
+    // loaded once into a document that began as another page (the courtyard).
+    c.header('Hof-Scripts', `${asset('amount.js')} ${asset('calendar.js')}`);
+    if (user === null) return c.json({ error: 'session' }, 401);
+    c.set('user', user);
+    await next();
+  };
+
+  saeckel.get('/saeckel/data/pouches', signedInJson, async (c) =>
+    c.json(await pouchesData(c.get('user').id)),
+  );
+  saeckel.get('/saeckel/data/pouches/:id', signedInJson, async (c) => {
+    const data = await pouchData(c.req.param('id'), c.get('user').id);
+    return data === null ? c.json({ error: 'not found' }, 404) : c.json(data);
+  });
+  saeckel.get('/saeckel/data/history', signedInJson, async (c) => {
+    const view = await historyView(c.req.query('page'), c.req.query('pouch'), c.get('user').id);
+    return view === null ? c.json({ error: 'not found' }, 404) : c.json(historyData(view));
+  });
+
+  saeckel.get('/saeckel/', signedIn, async (c) =>
+    c.html(shellPage('Säckel — мешки', await pouchesData(c.get('user').id))),
+  );
 
   // Registered before /saeckel/pouches/:id, which would match it too.
   saeckel.get('/saeckel/pouches/new', signedIn, async (c) => {
@@ -1929,12 +1961,9 @@ export function createSaeckelApp(
   // A pouch. `fresh` is the id of the record just written (§4.1): it is only compared with the
   // records shown, so a strange or foreign one marks nothing.
   saeckel.get('/saeckel/pouches/:id', signedIn, async (c) => {
-    const userId = c.get('user').id;
-    const pouch = await findPouch(c.req.param('id'), userId);
-    if (pouch === null) return c.notFound();
-    const state = await pouchState(pouch.id, userId);
-    const view = { ...state, fresh: c.req.query('fresh'), form: emptyEntryForm() };
-    return c.html(pouchPage(pouch, view, money, await columnOf(userId)));
+    const data = await pouchData(c.req.param('id'), c.get('user').id);
+    if (data === null) return c.notFound();
+    return c.html(shellPage(`Säckel — ${data.pane.pouch.name}`, data));
   });
 
   // An expense (§4.1, §4.8): the pouch, then the form, then one transaction that locks the row
@@ -2235,31 +2264,9 @@ export function createSaeckelApp(
   // under both of its pouches, no income. Somebody else's pouch, a missing one and a wrong id
   // are the same 404, as is a page outside 1–1000. A page past the last one is empty, not 404.
   saeckel.get('/saeckel/history', signedIn, async (c) => {
-    const userId = c.get('user').id;
-    const page = parsePage(c.req.query('page'));
-    if (page === null) return c.notFound();
-    const pouches = await pool.query<FilterPouch>(
-      'SELECT id, name, is_archived FROM pouches WHERE user_id = $1 ORDER BY is_archived, id',
-      [userId],
-    );
-    const wanted = c.req.query('pouch') ?? '';
-    const pouch = wanted === '' ? null : parseId(wanted);
-    if (wanted !== '' && !pouches.rows.some((own) => own.id === pouch)) return c.notFound();
-    // One more than a page: whether there is a next one.
-    const { rows } = await pool.query<OperationRow>(
-      `${OPERATIONS} AND ($2::int IS NULL OR o.from_pouch_id = $2 OR o.to_pouch_id = $2)
-        ORDER BY o.date DESC, o.id DESC
-        LIMIT ${HISTORY_PAGE_SIZE + 1} OFFSET $3`,
-      [userId, pouch, HISTORY_PAGE_SIZE * (page - 1)],
-    );
-    const view: HistoryView = {
-      operations: rows.slice(0, HISTORY_PAGE_SIZE).map(operationFrom),
-      page,
-      pouch,
-      pouches: pouches.rows,
-      hasNext: rows.length > HISTORY_PAGE_SIZE && page < HISTORY_LAST_PAGE,
-    };
-    return c.html(historyPage(view, money));
+    const view = await historyView(c.req.query('page'), c.req.query('pouch'), c.get('user').id);
+    if (view === null) return c.notFound();
+    return c.html(shellPage('Säckel — летопись', historyData(view)));
   });
 
   // The place in «Летопись» a record was opened from (M13.6), as the address or a form of the

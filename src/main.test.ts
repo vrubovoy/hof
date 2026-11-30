@@ -3,6 +3,7 @@
 // unexpected_error log line (§4.1, §4.10), Säckel in the court (§2), and the failures that stop
 // the server before it opens the HTTP port.
 
+import { drawn } from './draw.ts';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -589,8 +590,13 @@ describe('Säckel in the court', () => {
     return { id: rows[0]!.id, token, cookie: `__Host-hof=${token}` };
   }
 
-  function get(path: string, cookie?: string) {
-    return app.request(path, { headers: { host: HOST, ...(cookie ? { cookie } : {}) } });
+  // Prototype B of M14: a view address answers with a shell, drawn as the browser shows it
+  // (src/draw.ts).
+  async function get(path: string, cookie?: string) {
+    const response = await app.request(path, {
+      headers: { host: HOST, ...(cookie ? { cookie } : {}) },
+    });
+    return drawn(path, response);
   }
 
   function post(path: string, fields: Record<string, string>, cookie?: string) {
@@ -644,6 +650,8 @@ describe('Säckel in the court', () => {
         coreStatic.url('fx.js'),
         saeckelStatic.url('amount.js'),
         saeckelStatic.url('calendar.js'),
+        // Prototype B of M14: the bundle of the React views, a file of Core given by main.ts.
+        coreStatic.url('build/app.js'),
       ],
     );
     const script = await get(saeckelStatic.url('amount.js'));

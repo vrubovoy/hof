@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Pool } from 'pg';
+import { drawn } from '../draw.ts';
 import { createSaeckelApp, type CoreScripts, type CurrentUser, type SaeckelUser } from './app.ts';
 
 const password = process.env.HOF_SAECKEL_DB_PASSWORD;
@@ -27,6 +28,7 @@ export const SETTINGS = { currency: 'RUB', timeZone: 'Europe/Moscow' };
 export const CORE_SCRIPTS: CoreScripts = {
   head: '/static/fx-head.js?v=0123456789ab',
   effects: '/static/fx.js?v=ba9876543210',
+  app: '/static/build/app.js?v=00aa11bb22cc',
 };
 export const app = createSaeckelApp(pool, signedIn, SETTINGS, CORE_SCRIPTS);
 
@@ -34,8 +36,13 @@ export const app = createSaeckelApp(pool, signedIn, SETTINGS, CORE_SCRIPTS);
 export const deadPool = new Pool({ host: '127.0.0.1', port: 1 });
 export const appWithoutDatabase = createSaeckelApp(deadPool, signedIn, SETTINGS, CORE_SCRIPTS);
 
-export function get(path: string, who?: string, target = app) {
-  return target.request(path, { headers: who === undefined ? {} : { 'x-test-user': who } });
+// Prototype B of M14: a view address answers with a shell; drawn as the browser shows it
+// (src/draw.ts).
+export async function get(path: string, who?: string, target = app) {
+  const response = await target.request(path, {
+    headers: who === undefined ? {} : { 'x-test-user': who },
+  });
+  return drawn(path, response);
 }
 
 // A form as a browser sends it. A field given as a list is sent once for each value.
@@ -129,7 +136,7 @@ export function pouchLines(page: string): string[] {
 
 // The sum of «Казна» in the column of a page of Мешки, with whitespace folded.
 export function treasurySum(page: string): string | undefined {
-  return /<h2 class="title t-3">Казна<\/h2> <p class="money[^"]*">([^<]*)<\/p>/.exec(
+  return /<h2 class="title t-3">Казна<\/h2> ?<p class="money[^"]*">([^<]*)<\/p>/.exec(
     fold(page),
   )?.[1];
 }
@@ -150,7 +157,7 @@ export function currentTab(page: string): string | undefined {
 
 // The balance of the open pouch on a page, as it is shown under «Остаток».
 export function balanceOn(page: string): string | undefined {
-  return /<p class="balance"> <span class="caps">Остаток<\/span> <span class="money[^"]*">([^<]*)<\/span>/.exec(
+  return /<p class="balance"> ?<span class="caps">Остаток<\/span> ?<span class="money[^"]*">([^<]*)<\/span>/.exec(
     fold(page),
   )?.[1];
 }

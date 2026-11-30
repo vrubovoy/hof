@@ -396,12 +396,14 @@ async function pouch(id: number) {
 
 // The signs a page offers, in order, and the ones chosen.
 function signs(page: string) {
-  const radios = [
-    ...page.matchAll(/<input\s+type="radio"\s+name="icon"\s+value="([^"]*)"\s*(checked)?/g),
-  ];
+  // Prototype B of M14: React writes checked before value.
+  const radios = [...page.matchAll(/<input\s+type="radio"\s+name="icon"[^>]*>/g)].map(([tag]) => ({
+    value: /value="([^"]*)"/.exec(tag)![1]!,
+    checked: /\schecked[\s/>]/.test(tag),
+  }));
   return {
-    offered: radios.map((m) => m[1]!),
-    checked: radios.filter((m) => m[2] !== undefined).map((m) => m[1]!),
+    offered: radios.map((radio) => radio.value),
+    checked: radios.filter((radio) => radio.checked).map((radio) => radio.value),
   };
 }
 
@@ -818,7 +820,7 @@ describe('the page of a pouch: balance, form, expenses', () => {
     const flat = page.replace(/\s+/g, ' ');
     for (const text of [
       '<h2 class="title t-3 visually-hidden-phone">Записать трату</h2>',
-      `<form class="expense" method="post" action="/saeckel/pouches/${id}/expense" data-fx="expense" >`,
+      `<form class="expense" method="post" action="/saeckel/pouches/${id}/expense" data-fx="expense">`,
       '<label for="amount">Сумма, ₽</label>',
       'inputmode="decimal"',
       '<label for="date">Дата</label>',
@@ -1220,12 +1222,12 @@ describe('Кладовая on Мешки', () => {
     const page = fold(await (await get('/saeckel/', 'anna')).text());
     assert.deepEqual(listItems(page), [`<a href="/saeckel/pouches/${active}">Продукты</a>`]);
     const storeroom = page.split('<details class="storeroom">')[1]!;
-    assert.ok(storeroom.startsWith(' <summary>Кладовая (2)</summary>'));
+    assert.ok(storeroom.trimStart().startsWith('<summary>Кладовая (2)</summary>'));
     assert.deepEqual(
       [...storeroom.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]!.trim()),
       [apples, oranges].map(
         (id) =>
-          `<a class="stored" href="/saeckel/pouches/${id}" ><img src="${saeckelStatic.url('img/icon-pouch.webp')}" alt="" draggable="false" /><span>${id === apples ? 'Яблоки' : 'Апельсины'}</span></a > <form method="post" action="/saeckel/pouches/${id}/restore"> <button type="submit" class="btn">Вернуть</button> </form>`,
+          `<a class="stored" href="/saeckel/pouches/${id}"><img src="${saeckelStatic.url('img/icon-pouch.webp')}" alt="" draggable="false" /><span>${id === apples ? 'Яблоки' : 'Апельсины'}</span></a><form method="post" action="/saeckel/pouches/${id}/restore"><button type="submit" class="btn">Вернуть</button></form>`,
       ),
     );
     assert.ok(!page.includes('Старый Бориса'));
