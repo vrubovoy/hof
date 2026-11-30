@@ -309,20 +309,11 @@
     if (waiting) requestAnimationFrame(ready);
   };
   requestAnimationFrame(ready);
-  const last = () => {
+  setTimeout(() => {
     frames = false;
     for (const scene of document.querySelectorAll('[data-reveal]:not(.shown)')) {
       const img = pictureOf(scene);
       if (img === null || img.complete) scene.classList.add('shown');
     }
-  };
-  let lastCheck = setTimeout(last, 3000);
-  // Prototype A of M14 (drive.js): a view Turbo puts in place has pictures of its own, checked the
-  // same way from its first frame.
-  document.addEventListener('turbo:render', () => {
-    frames = true;
-    requestAnimationFrame(ready);
-    clearTimeout(lastCheck);
-    lastCheck = setTimeout(last, 3000);
-  });
+  }, 3000);
 })();
