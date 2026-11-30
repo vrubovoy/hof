@@ -9,7 +9,7 @@ import { Component, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { CourtView } from './court.tsx';
-import { queryClient, viewQuery } from './queries.ts';
+import { freshView, queryClient, viewQuery } from './queries.ts';
 import { HistoryView, PouchesView, PouchView } from './saeckel.tsx';
 import { listenForPresses, useShownLocation } from './way.tsx';
 
@@ -50,7 +50,26 @@ history.scrollRestoration = 'manual';
 const query = viewQuery(location.pathname, location.search);
 if (query !== null) queryClient.setQueryData(query.key, embedded<unknown>('hof-data'));
 
-createRoot(document.getElementById('app')!).render(
+const app = document.getElementById('app')!;
+
+// A page put into the back/forward cache of the browser (another page loaded after it — a form, a
+// record) comes back as it was left, its data perhaps old: the view is hidden when the page goes,
+// and shown again when its data has come fresh from the server. Without them — the session over,
+// an error — the browser loads the address itself.
+addEventListener('pagehide', (event) => {
+  if (event.persisted) app.hidden = true;
+});
+addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  const shown = viewQuery(location.pathname, location.search);
+  if (shown === null) return location.reload();
+  freshView(shown, new AbortController().signal).then(
+    () => (app.hidden = false),
+    () => location.reload(),
+  );
+});
+
+createRoot(app).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
