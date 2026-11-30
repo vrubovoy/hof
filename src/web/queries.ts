@@ -23,8 +23,8 @@ const ownBundle = () =>
   document.querySelector('script[src*="/build/app.js"]')?.getAttribute('src') ?? null;
 
 // The JSON of a view. Its answer names the stylesheet of the module the view belongs to
-// (Hof-Css); it is loaded, switched off, before the data is given to the view, so that the view
-// and its stylesheet come together.
+// (Hof-Css) and the scripts of its forms (Hof-Scripts); they are loaded — the stylesheet switched
+// off — before the data is given to the view, so that the view comes with them.
 async function readJson(url: string, module: Module, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
   const bundle = response.headers.get('Hof-Bundle');
@@ -32,9 +32,13 @@ async function readJson(url: string, module: Module, signal: AbortSignal): Promi
   if (response.status === 401) throw new SessionOver();
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   const css = response.headers.get('Hof-Css');
+  // The scripts of the module (Hof-Scripts): a module of the same address runs once per document,
+  // so one the shell named already is not run again.
+  const scripts = (response.headers.get('Hof-Scripts') ?? '').split(' ').filter(Boolean);
   const [data] = await Promise.all([
     response.json() as Promise<unknown>,
     css === null ? null : loadStylesheet(module, css),
+    ...scripts.map((script) => import(/* the address of a static file of the server */ script)),
   ]);
   return data;
 }

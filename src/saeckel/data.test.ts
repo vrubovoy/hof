@@ -43,7 +43,7 @@ describe('the JSON reads of the views', () => {
     }
   });
 
-  test('JSON, no-store, the bundle and the stylesheet of the views named', async () => {
+  test('JSON, no-store, the bundle, the stylesheet and the scripts of the views named', async () => {
     await addPouch(ANNA, 'Продукты');
     for (const path of READS) {
       const res = await raw(path, 'anna');
@@ -52,6 +52,11 @@ describe('the JSON reads of the views', () => {
       assert.equal(res.headers.get('cache-control'), 'no-store', path);
       assert.equal(res.headers.get('hof-bundle'), CORE_SCRIPTS.app, path);
       assert.match(res.headers.get('hof-css') ?? '', /^\/saeckel\/static\/saeckel\.css\?v=/, path);
+      assert.match(
+        res.headers.get('hof-scripts') ?? '',
+        /^\/saeckel\/static\/amount\.js\?v=[0-9a-f]{12} \/saeckel\/static\/calendar\.js\?v=[0-9a-f]{12}$/,
+        path,
+      );
     }
   });
 

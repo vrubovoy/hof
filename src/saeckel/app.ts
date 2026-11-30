@@ -1895,6 +1895,9 @@ export function createSaeckelApp(
     // stylesheet of the views of Säckel, switched on when one of them is put in place.
     c.header('Hof-Bundle', coreScripts.app);
     c.header('Hof-Css', asset('saeckel.css'));
+    // The scripts of the views of Säckel (the groups of an amount, the calendar of a date field),
+    // loaded once into a document that began as another page (the courtyard).
+    c.header('Hof-Scripts', `${asset('amount.js')} ${asset('calendar.js')}`);
     if (user === null) return c.json({ error: 'session' }, 401);
     c.set('user', user);
     await next();

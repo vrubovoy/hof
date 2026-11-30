@@ -78,7 +78,9 @@ export function useShownLocation(): Location {
     const cancel = new AbortController();
     Promise.all([freshView(query, cancel.signal), sleep(away.ms)]).then(
       () => {
-        if (!cancel.signal.aborted) setShown({ location, fx: away.fx });
+        if (cancel.signal.aborted) return;
+        places.set(shown.location.key, window.scrollY);
+        setShown({ location, fx: away.fx });
       },
       (error: unknown) => {
         if (cancel.signal.aborted) return;
@@ -111,19 +113,26 @@ export function useShownLocation(): Location {
   return shown.location;
 }
 
+// Where each address of this tab was scrolled to when it was left, by the key of its entry in the
+// history: Back and Forward come back to the same place (M13 had it from the back/forward cache).
+const places = new Map<string, number>();
+
 // The title, the scroll and the focus of a view that has just been put in place; the mark
 // hof:view of the measurement, taken away at once so that marks do not pile up in one document
 // (M14.2, the journal of Turbo, item 16).
 export function ViewPlace({ title, children }: { title: string; children: ReactNode }) {
   const location = useLocation();
+  const type = useNavigationType();
   useEffect(() => {
     document.title = title;
   }, [title]);
   useEffect(() => {
-    if (location.hash === '') window.scrollTo(0, 0);
+    const place = type === NavigationType.Pop ? places.get(location.key) : undefined;
+    if (place !== undefined) window.scrollTo(0, place);
+    else if (location.hash === '') window.scrollTo(0, 0);
     else document.getElementById(location.hash.slice(1))?.scrollIntoView();
     performance.mark('hof:view');
     performance.clearMarks('hof:view');
-  }, [location.key, location.hash]);
+  }, [location.key, location.hash, type]);
   return children;
 }

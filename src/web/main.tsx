@@ -45,6 +45,8 @@ function Views() {
 }
 
 listenForPresses();
+// The views put the scroll back themselves on Back and Forward (way.tsx), not the browser.
+history.scrollRestoration = 'manual';
 const query = viewQuery(location.pathname, location.search);
 if (query !== null) queryClient.setQueryData(query.key, embedded<unknown>('hof-data'));
 
