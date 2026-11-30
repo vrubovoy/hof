@@ -1,12 +1,13 @@
-// Prototype A of M14 (Issue #165): the copy of Turbo is the file of its release, and the glue of
-// drive.js decides which addresses Turbo opens and which stylesheet a view switches on.
+// Prototype A of M14 (Issues #165, #166): the copy of Turbo is the file of its release, and the
+// glue of drive.js decides which addresses Turbo opens, which stylesheet a view switches on and
+// what a form of money sent by Turbo has come to.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { TURBO } from './app.ts';
-import { DRIVEN, drives, sheetSwap } from './static/drive.js';
+import { DRIVEN, drives, NOTES, outcome, sheetSwap, writtenTo } from './static/drive.js';
 
 const STATIC = join(import.meta.dirname, 'static');
 
@@ -80,5 +81,55 @@ describe('drive: the stylesheet of a view', () => {
   test('a view that names none, or one not there, changes nothing', () => {
     assert.deepEqual(sheetSwap([hof], undefined), { on: null, off: [] });
     assert.deepEqual(sheetSwap([hof], saeckel), { on: null, off: [] });
+  });
+});
+
+describe('drive: a form of money sent by Turbo (M14.3)', () => {
+  const origin = 'https://hof.example';
+  const answer = (redirected: boolean, location: string) => ({
+    redirected,
+    location: new URL(location, origin),
+  });
+
+  test('the server answered, whatever it said; else the connection broke or the wait was given up', () => {
+    assert.equal(outcome({ fetchResponse: answer(true, '/saeckel/pouches/1') }), 'answered');
+    assert.equal(
+      outcome({ fetchResponse: answer(false, '/saeckel/pouches/1/expense') }),
+      'answered',
+    );
+    assert.equal(outcome({ error: new TypeError('Failed to fetch') }), 'lost');
+    // A visit that took the place of the form: Turbo ends the sending with no result.
+    assert.equal(outcome({}), 'left');
+  });
+
+  test('written: only a redirect to a view of this document', () => {
+    const fresh = '/saeckel/pouches/1?fresh=339';
+    assert.equal(
+      writtenTo({ success: true, fetchResponse: answer(true, fresh) }, origin),
+      `${origin}${fresh}`,
+    );
+    // A refusal (400), a 404 or a 500 is drawn where the form was: not written.
+    assert.equal(
+      writtenTo(
+        { success: false, fetchResponse: answer(false, '/saeckel/pouches/1/expense') },
+        origin,
+      ),
+      null,
+    );
+    // The session is over: the redirect to the sign-in, which the browser opens.
+    assert.equal(writtenTo({ success: true, fetchResponse: answer(true, '/login') }, origin), null);
+    assert.equal(writtenTo({ error: new TypeError('Failed to fetch') }, origin), null);
+    assert.equal(writtenTo({}, origin), null);
+  });
+
+  test('the notes never say that nothing was written once the form went', () => {
+    const text = (what: keyof typeof NOTES) =>
+      NOTES[what].map((piece) => (typeof piece === 'string' ? piece : piece[1])).join('');
+    assert.match(text('offline'), /ничего не отправлено/);
+    for (const what of ['lost', 'left'] as const) {
+      assert.match(text(what), /неизвестно, записано ли/);
+      assert.doesNotMatch(text(what), /не записан|не отправлен/);
+      assert.ok(NOTES[what].some((piece) => typeof piece !== 'string' && piece[0] === 'history'));
+    }
   });
 });

@@ -347,8 +347,8 @@ async function openChambers({
   fetching?: boolean;
   blocked?: boolean;
   // Prototype A of M14: the document has Turbo and drive.js, which opens every address in it and
-  // keeps the waits fx.js asks for.
-  drive?: { holds: number[] };
+  // keeps the waits fx.js asks for; with `sends`, Turbo sends every form too (M14.3).
+  drive?: { holds: number[]; sends?: boolean };
 } = {}) {
   FakeAudio.made = [];
   FakeAudio.refuse = false;
@@ -447,7 +447,11 @@ async function openChambers({
       hofDrive:
         drive === undefined
           ? undefined
-          : { drives: () => true, hold: (ms: number) => void drive.holds.push(ms) },
+          : {
+              drives: () => true,
+              sends: () => drive.sends === true,
+              hold: (ms: number) => void drive.holds.push(ms),
+            },
       get localStorage() {
         if (blocked) throw new Error('SecurityError');
         return local;
@@ -2017,6 +2021,35 @@ describe('fx.js in a page: the views of one document (Turbo, M14)', () => {
       ).window.sessionStorage.getItem('hof.music'),
       null,
     );
+  });
+
+  // M14.3: «Записать трату» goes through Turbo; drive.js says on which view its answer arrived.
+  test('a form Turbo sends: no flag, once; the coins and the record come with the view of its answer', async (t: TestContext) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+    const drive = { holds: [] as number[], sends: true };
+    const mark = new FakeElement();
+    const { send, flag, root, render } = await openChambers({
+      settings: { anim: true, sound: true },
+      elements: { 'mark.move': mark },
+      drive,
+    });
+    const expense = new FakeForm('/saeckel/pouches/1/expense', 'expense');
+    assert.equal(send(expense).defaultPrevented, false, 'left to Turbo');
+    assert.equal(flag('hof.after'), null, 'no flag: the answer comes to this document');
+    assert.equal(send(expense).defaultPrevented, true, 'the second sending is held');
+    // A refusal (400) or any other view: nothing rings.
+    render();
+    assert.equal(sounds('coins').length, 0);
+    assert.ok(!root.classList.contains('spent'));
+    // The view the answer led to (drive.js sets data-arrived).
+    root.dataset.arrived = 'expense';
+    render();
+    assert.equal(sounds('coins').length, 1);
+    assert.ok(root.classList.contains('spent'), 'the record is written in');
+    assert.equal(root.dataset.arrived, undefined);
+    render();
+    assert.equal(sounds('coins').length, 1, 'once');
+    assert.ok(!root.classList.contains('spent'), 'gone with its view');
   });
 
   test('the courtyard of the view gone lets go of its water and its timers', async (t: TestContext) => {

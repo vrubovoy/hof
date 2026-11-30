@@ -14,7 +14,8 @@
 // and set up again when Turbo has put the next view in place (turbo:render): turbo:before-render
 // comes with the answer of the server, still during the way away. The way away by a link to such
 // a view does not wait for the next page: Turbo asks for it at once, and its render waits for the
-// animation.
+// animation. M14.3: a form Turbo sends (drive.js) leaves no flag; its act arrives with the view
+// its answer led to (data-arrived, set by drive.js).
 //
 // Kept in the browser, nothing else: in localStorage `hof.fx` — the settings of this device, and
 // `hof.fountain` — which loop of the fountain the next visit of the courtyard plays; in
@@ -917,7 +918,7 @@ function start() {
   let turn = null;
   /** drive.js, when this document has Turbo. */
   const drive = () =>
-    /** @type {{ drives: (href: string) => boolean, hold: (ms: number) => void } | undefined} */ (
+    /** @type {{ drives: (href: string) => boolean, sends: (form: HTMLFormElement) => boolean, hold: (ms: number) => void } | undefined} */ (
       /** @type {any} */ (window).hofDrive
     );
 
@@ -1023,10 +1024,21 @@ function start() {
     root.classList.remove(...LEAVING);
   });
   document.addEventListener('turbo:render', () => {
-    root.classList.remove(...LEAVING);
+    root.classList.remove(...LEAVING, 'spent');
     const come = turn;
     turn = null;
     view();
+    // A form of money that drive.js saw written (M14.3: the answer of the server led here): the
+    // coins, also without «Анимации»; with them the record is written in, where the view shows it
+    // (fx-head.js does the same after a form the browser sent).
+    const act = root.dataset.arrived;
+    delete root.dataset.arrived;
+    if (act !== undefined && MONEY.includes(act)) {
+      playSound('coins');
+      if (canMove(settings, reduced.matches) && document.querySelector('mark.move') !== null) {
+        root.classList.add('spent');
+      }
+    }
     if (come === null) return;
     const move = canMove(settings, reduced.matches);
     const name = move ? (ARRIVE_CLASS[come.fx] ?? null) : null;
@@ -1127,11 +1139,12 @@ function start() {
     }
     if (!guard.allow(form)) return event.preventDefault();
     stopSliding();
-    // Any other form takes the flag of the last one away.
+    // Any other form takes the flag of the last one away. A form Turbo sends needs none: its
+    // answer comes to this document (drive.js).
     writeFlag(
       session,
       AFTER_KEY,
-      act !== undefined && (move || settings.sound)
+      act !== undefined && (move || settings.sound) && drive()?.sends(form) !== true
         ? { act, action: new URL(form.action).pathname, at: Date.now() }
         : null,
     );

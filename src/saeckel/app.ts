@@ -342,6 +342,8 @@ interface PouchView {
 // of the view before; the scripts of Core it tracks (data-turbo-track) are the same as on the
 // pages of Core, so going between the two is no reload. The stylesheet changes with the <body>
 // that names it (data-css). No snapshot cache and no prefetch: Back and Forward ask the server.
+// M14.3: a page drawn for a refused form keeps the scroll as it was (turbo-refresh-scroll), and
+// the browser brings the field refused into sight as it takes the focus.
 function page(title: string, body: HtmlEscapedString | Promise<HtmlEscapedString>) {
   return html`<!doctype html>
     <html lang="ru">
@@ -350,6 +352,7 @@ function page(title: string, body: HtmlEscapedString | Promise<HtmlEscapedString
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="turbo-cache-control" content="no-cache" />
         <meta name="turbo-prefetch" content="false" />
+        <meta name="turbo-refresh-scroll" content="preserve" />
         <title>${title}</title>
         <link rel="stylesheet" href="${asset('saeckel.css')}" />
         <link rel="icon" href="${asset('img/hof-mark.svg')}" type="image/svg+xml" />
@@ -785,6 +788,7 @@ function entryFields(form: EntryForm, money: MoneyFormat) {
 // heading is for the screen reader only on the phone; `level` is the level of that heading. With
 // «Анимации» or «Звуки» the page of the pouch after it rings and writes the record in (data-fx,
 // read by fx.js of Hof, M10.5) — as do the pages after an income, laying out and a transfer.
+// Prototype A of M14.3: Turbo sends it in this document (data-turbo, drive.js of Hof).
 function expenseForm(pouch: Pouch, form: EntryForm, money: MoneyFormat, level: 2 | 3) {
   const heading =
     level === 2
@@ -795,6 +799,7 @@ function expenseForm(pouch: Pouch, form: EntryForm, money: MoneyFormat, level: 2
     method="post"
     action="/saeckel/pouches/${pouch.id}/expense"
     data-fx="expense"
+    data-turbo="true"
   >
     ${heading}
     <div class="expense-row">

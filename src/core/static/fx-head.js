@@ -65,17 +65,11 @@
       marker: ([, id]) => `form[action="/admin/users/${id}/enable"]`,
       arrive: 'key-off',
     },
-    // Money of Säckel written (M10.5). An expense: the page of the same pouch with the record just
-    // written marked (`?fresh`, only a record shown is marked). An income: «Разложить» with the
-    // note of that income. Laying out and a transfer: Мешки — the server answers so only after
-    // their records are committed; «В кладовую», the other way there, is a form of its own and
-    // takes the flag away.
-    expense: {
-      action: /^\/saeckel\/pouches\/(\d+)\/expense$/,
-      leads: (path, [, id]) => path === `/saeckel/pouches/${id}`,
-      marker: () => 'mark.move',
-      arrive: 'spent',
-    },
+    // Money of Säckel written (M10.5). An income: «Разложить» with the note of that income.
+    // Laying out and a transfer: Мешки — the server answers so only after their records are
+    // committed; «В кладовую», the other way there, is a form of its own and takes the flag away.
+    // Prototype A of M14.3: an expense is sent by Turbo (drive.js) and needs no flag; its record
+    // is written in by fx.js when the answer of the server has led to the page of the pouch.
     income: {
       action: /^\/saeckel\/income$/,
       leads: (path) => path === '/saeckel/assign',

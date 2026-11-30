@@ -677,6 +677,7 @@ describe('Säckel in the court', () => {
     for (const page of [court, saeckel]) {
       assert.match(page, /<meta name="turbo-cache-control" content="no-cache" \/>/);
       assert.match(page, /<meta name="turbo-prefetch" content="false" \/>/);
+      assert.match(page, /<meta name="turbo-refresh-scroll" content="preserve" \/>/);
     }
   });
 

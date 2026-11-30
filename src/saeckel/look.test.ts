@@ -797,7 +797,7 @@ function openPouch(page: string) {
   return {
     name: /<h2 class="title t-1">([^<]*)<\/h2>/.exec(pane)?.[1],
     action:
-      /<form\s+class="expense"\s+method="post"\s+action="([^"]*)"\s+data-fx="expense"\s*>/.exec(
+      /<form\s+class="expense"\s+method="post"\s+action="([^"]*)"\s+data-fx="expense"\s+data-turbo="true"\s*>/.exec(
         pane,
       )?.[1],
     row: /<a\s+class="pouch open"\s+href="([^"]*)"/.exec(page)?.[1],
@@ -853,7 +853,7 @@ describe('the first pouch on Мешки', () => {
     const ownPage = await (await get(`/saeckel/pouches/${food}`, 'anna')).text();
     assert.ok(
       fold(ownPage).includes(
-        `<form class="expense" method="post" action="${fromList}" data-fx="expense" >`,
+        `<form class="expense" method="post" action="${fromList}" data-fx="expense" data-turbo="true" >`,
       ),
     );
     const written = [];

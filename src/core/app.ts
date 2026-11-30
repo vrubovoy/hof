@@ -180,7 +180,9 @@ interface LoginUser {
 // Prototype A of M14: Turbo (vendor/, the file of its release) and its glue drive.js open the
 // courtyard and the views of Säckel in one document; the tracked scripts (data-turbo-track) are
 // the same on the pages of Säckel. The stylesheet changes with the <body> that names it
-// (data-css). No snapshot cache and no prefetch: Back and Forward ask the server.
+// (data-css). No snapshot cache and no prefetch: Back and Forward ask the server. M14.3: a page
+// drawn for a refused form keeps the scroll as it was (turbo-refresh-scroll), and the browser
+// brings the field refused into sight as it takes the focus, as with a page it loads itself.
 function page(title: string, body: HtmlEscapedString | Promise<HtmlEscapedString>, forget = false) {
   return html`<!doctype html>
     <html lang="ru">
@@ -189,6 +191,7 @@ function page(title: string, body: HtmlEscapedString | Promise<HtmlEscapedString
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="turbo-cache-control" content="no-cache" />
         <meta name="turbo-prefetch" content="false" />
+        <meta name="turbo-refresh-scroll" content="preserve" />
         <title>${title}</title>
         <link rel="stylesheet" href="${asset('hof.css')}" />
         ${forget ? html`<link rel="stylesheet" href="/forget.css" />` : ''}

@@ -572,6 +572,8 @@ function visit({
     arrived: () => dataset.arrived,
     session,
     fire,
+    // A class put on <html> by another script (fx.js after a form of Turbo, M14.3).
+    add: (name: string) => void classes.add(name),
     // The parser reaches the end of the page; or the first frame is drawn before it.
     parsed: () => {
       if (state === 'loading') state = 'interactive';
@@ -1473,7 +1475,7 @@ describe('fx-head.js: a frame before the page is parsed (M12.7)', () => {
     assert.equal(page.session.size, 0);
   });
 
-  test('the other acts the same: the way out, the key, an expense', () => {
+  test('the other acts the same: the way out, the key', () => {
     const cases: [string, Visit, string[]][] = [
       [
         'the way out',
@@ -1494,16 +1496,6 @@ describe('fx-head.js: a frame before the page is parsed (M12.7)', () => {
           shows: ['form[action="/admin/users/7/enable"]'],
         },
         ['fx-on', 'key-off'],
-      ],
-      [
-        'an expense',
-        {
-          after: { act: 'expense', action: '/saeckel/pouches/7/expense', at },
-          path: '/saeckel/pouches/7',
-          redirects: 1,
-          shows: ['mark.move'],
-        },
-        ['fx-on', 'spent'],
       ],
     ];
     for (const [name, change, kept] of cases) {
@@ -1543,12 +1535,19 @@ describe('fx-head.js: money of Säckel (M10.5)', () => {
   const LAID = { after: ASSIGN, path: '/saeckel/', redirects: 1, shows: [] };
   const MOVED = { after: TRANSFER, path: '/saeckel/', redirects: 1, shows: [] };
 
-  test('an expense: the record written in, the sign squeezed; the class goes with the pen mark', () => {
-    const page = visit(SPENT);
-    page.parsed();
-    assert.deepEqual(page.classes(), ['fx-on', 'spent']);
-    assert.equal(page.arrived(), 'expense');
-    assert.equal(page.session.size, 0);
+  // Prototype A of M14.3: Turbo sends «Записать трату» (drive.js), and fx.js writes the record in
+  // when its answer has led to the page of the pouch. A flag of an expense means nothing here.
+  test('an expense: no act of a flag; the record written in by fx.js goes with the pen mark', () => {
+    for (const change of [{}, { anim: false }, { reduced: true }]) {
+      const page = visit({ ...SPENT, ...change });
+      page.parsed();
+      const moving = Object.keys(change).length === 0;
+      assert.deepEqual(page.classes(), moving ? ['fx-on'] : [], JSON.stringify(change));
+      assert.equal(page.arrived(), undefined, JSON.stringify(change));
+      assert.equal(page.session.size, 0, JSON.stringify(change));
+    }
+    const page = visit({ path: '/saeckel/pouches/7?fresh=31' });
+    page.add('spent');
     // The cells and the sign end first; the pen mark comes when the last cell is written.
     for (const name of ['squeeze', 'fx-fresh']) {
       page.fire('animationend', { animationName: name });
@@ -1655,15 +1654,6 @@ describe('fx-head.js: money of Säckel (M10.5)', () => {
     writeFlag(storage, AFTER_KEY, TRANSFER);
     assert.equal(visit({ ...MOVED, after: undefined, session }).arrived(), 'transfer');
     assert.equal(visit({ ...MOVED, after: undefined, session }).arrived(), undefined);
-  });
-
-  test('without «Анимации» or with less motion: no record written in, no squeeze; still told', () => {
-    for (const change of [{ anim: false }, { reduced: true }]) {
-      const page = visit({ ...SPENT, ...change });
-      page.parsed();
-      assert.deepEqual(page.classes(), [], JSON.stringify(change));
-      assert.equal(page.arrived(), 'expense', JSON.stringify(change));
-    }
   });
 });
 
