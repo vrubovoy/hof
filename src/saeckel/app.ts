@@ -416,6 +416,8 @@ function shellPage(title: string, data: SaeckelViewData) {
         />
         <script src="${coreScripts.head}"></script>
         <script type="module" src="${coreScripts.effects}"></script>
+        <script type="module" src="${asset('amount.js')}"></script>
+        <script type="module" src="${asset('calendar.js')}"></script>
         <script type="module" src="${coreScripts.app}"></script>
       </head>
       <body>

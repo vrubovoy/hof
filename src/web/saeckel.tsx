@@ -70,7 +70,8 @@ function Frame({ pictures, tab, back, column, children }: FrameProps) {
     );
   }
   return (
-    <div className={below ? 'sk sk-below' : 'sk'} data-session="">
+    // data-session: on the element of the shell the view is drawn in.
+    <div className={below ? 'sk sk-below' : 'sk'}>
       <header className="sk-head">
         <img
           className="sk-scene"
@@ -269,16 +270,19 @@ function PouchPane({ pane, heading }: { pane: PouchPaneData; heading: 1 | 2 }) {
             </div>
             <div className="field field-date">
               <label htmlFor="date">Дата</label>
-              <input
-                id="date"
-                className="input"
-                name="date"
-                type="text"
-                data-today={form.today}
-                data-earliest={form.earliest}
-                data-latest={form.latest}
-                defaultValue={form.date}
-              />
+              {/* The box of the calendar of calendar.js, which adds its button into it. */}
+              <span className="date-box">
+                <input
+                  id="date"
+                  className="input"
+                  name="date"
+                  type="text"
+                  data-today={form.today}
+                  data-earliest={form.earliest}
+                  data-latest={form.latest}
+                  defaultValue={form.date}
+                />
+              </span>
             </div>
             <div className="field field-note">
               <label htmlFor="note">Заметка</label>
@@ -409,7 +413,7 @@ function HistoryTable({ data }: { data: HistoryData }) {
                 id="pouch"
                 name="pouch"
                 className="input slim"
-                defaultValue={data.pouch ?? ''}
+                defaultValue={data.pouch ?? undefined}
               >
                 <option value="">Все мешки</option>
                 {data.pouches.map((pouch) => (

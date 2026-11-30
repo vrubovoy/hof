@@ -4,6 +4,7 @@
 // first-run gate and the Core routes. Database: hof_test as hof_core; the first-run state is the
 // real one, its key read from the log.
 
+import { drawn } from '../draw.ts';
 import assert from 'node:assert/strict';
 import { createHook } from 'node:async_hooks';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -65,8 +66,10 @@ async function boot(t: TestContext) {
   };
 }
 
-function get(app: App, path: string, headers: Record<string, string> = {}) {
-  return app.request(path, { headers: { host: HOST, ...headers } });
+// Prototype B of M14: the courtyard answers with a shell; drawn as the browser shows it
+// (src/draw.ts).
+async function get(app: App, path: string, headers: Record<string, string> = {}) {
+  return drawn(path, await app.request(path, { headers: { host: HOST, ...headers } }));
 }
 
 function post(app: App, path: string, fields: Record<string, string>, headers = {}) {
@@ -3008,17 +3011,21 @@ describe('the look of Hof: pages, CSS and static files', () => {
 
   // §6: every page has the two scripts of the effects in <head> — the one before the first
   // paint, then the module — and no other script, no inline code and no handler attribute.
+  // Prototype B of M14: the shell of the courtyard names the bundle of the React views too, and
+  // carries the data of its view (src/embed.ts), which is no script to run.
   function assertScripts(page: string, name: string) {
     const scripts = [...page.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map((m) => m[0]);
+    const shell = page.includes('<script type="application/json" id="hof-data">');
     assert.deepEqual(
-      scripts,
+      scripts.filter((script) => !script.startsWith('<script type="application/json"')),
       [
         `<script src="${asset('fx-head.js')}"></script>`,
         `<script type="module" src="${asset('fx.js')}"></script>`,
+        ...(shell ? [`<script type="module" src="${asset('build/app.js')}"></script>`] : []),
       ],
       name,
     );
-    assert.equal((page.match(/<script/g) ?? []).length, 2, name);
+    assert.equal((page.match(/<script/g) ?? []).length, shell ? 4 : 2, name);
     assert.ok(page.indexOf('<script type="module"') < page.indexOf('</head>'), name);
     assert.doesNotMatch(page, /\son[a-z]+=/i, name);
   }
@@ -3358,7 +3365,9 @@ describe('the look of Hof: pages, CSS and static files', () => {
     ]);
     for (const file of folderFiles()) {
       assert.equal((await get(app, `/static/${file}`)).status, 200, file);
+      // The licences of the packages in the bundle of the React views (prototype B of M14) too.
       if (file === 'fonts/OFL.txt' || file === 'sounds/LICENSE.txt') continue;
+      if (file === 'build/app.js.LEGAL.txt') continue;
       assert.ok(named.has(`/static/${file}`), `nothing names ${file}`);
     }
   });

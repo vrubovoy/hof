@@ -82,7 +82,7 @@ describe('Летопись: pages', () => {
       '<a class="tab" href="/saeckel/history" aria-current="page">Летопись</a>',
       '<a class="tab" href="/saeckel/" data-fx="flip-back">Мешки</a>',
       '<h2 class="title">Летопись пока пуста</h2>',
-      `<p class="muted"> ${EMPTY_TEXT} </p>`,
+      `<p class="muted">${EMPTY_TEXT}</p>`,
       '<a class="btn btn-ochre" href="/saeckel/income">Записать доход</a>',
       '<a class="link" href="/saeckel/">К мешкам</a>',
     ]) {

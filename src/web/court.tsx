@@ -68,7 +68,8 @@ export function CourtView() {
   );
   return (
     <ViewPlace title="Hof — двор">
-      <div className="shell" data-session="">
+      {/* data-session: on the element of the shell the view is drawn in. */}
+      <div className="shell">
         <nav className="banner" aria-label="Hof">
           <a className="logo" href="/">
             <img src={pictures.markWhite} width="44" height="44" alt="" draggable="false" />

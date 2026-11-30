@@ -295,9 +295,19 @@ describe('the pages of Säckel', () => {
       assert.doesNotMatch(page, /\sstyle=/, name);
       // The two scripts of the effects of Hof in <head>, the only addresses of Core (§2, §6), and
       // the scripts of Säckel; no other script, no inline code, no handler attribute.
+      // Prototype B of M14: a shell of a view names the bundle of the React views after them, and
+      // carries the data of its view (src/embed.ts), which is no script to run.
       const scripts = [...page.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map((m) => m[0]);
-      assert.deepEqual(scripts, SCRIPTS, name);
-      assert.equal((page.match(/<script/g) ?? []).length, SCRIPTS.length, name);
+      const shell = page.includes('<script type="application/json" id="hof-data">');
+      const expected = shell
+        ? [...SCRIPTS, `<script type="module" src="${CORE_SCRIPTS.app}"></script>`]
+        : SCRIPTS;
+      assert.deepEqual(
+        scripts.filter((script) => !script.startsWith('<script type="application/json"')),
+        expected,
+        name,
+      );
+      assert.equal((page.match(/<script/g) ?? []).length, expected.length + (shell ? 1 : 0), name);
       assert.ok(page.indexOf('<script type="module"') < page.indexOf('</head>'), name);
       assert.doesNotMatch(page, /\son[a-z]+=/i, name);
       assert.doesNotMatch(page, /https?:\/\//, name);
@@ -309,7 +319,11 @@ describe('the pages of Säckel', () => {
       }
       // Files only of the static folder of Säckel, never of Core's, but for the scripts above;
       // each with its version, kept by the browser without asking.
-      const own = SCRIPTS.slice(0, 2).reduce((rest, script) => rest.replace(script, ''), page);
+      const core = [
+        ...SCRIPTS.slice(0, 2),
+        `<script type="module" src="${CORE_SCRIPTS.app}"></script>`,
+      ];
+      const own = core.reduce((rest, script) => rest.replace(script, ''), page);
       for (const address of pageFiles(own)) {
         assert.match(
           address,
@@ -847,7 +861,7 @@ describe('the first pouch on Мешки', () => {
     const ownPage = await (await get(`/saeckel/pouches/${food}`, 'anna')).text();
     assert.ok(
       fold(ownPage).includes(
-        `<form class="expense" method="post" action="${fromList}" data-fx="expense" >`,
+        `<form class="expense" method="post" action="${fromList}" data-fx="expense">`,
       ),
     );
     const written = [];
@@ -943,9 +957,15 @@ describe('the page of a pouch', () => {
 
   test('M13.3: a new pouch offers the 17 signs of Изменить, native radios in a plain form', async () => {
     const pick =
-      /<label class="icon-pick"> <input type="radio" name="icon" value="([^"]*)" ?(checked)? \/> <img src="([^"]*)"[^>]*alt="" draggable="false" \/> ([^<]*) <\/label>/g;
+      /<label class="icon-pick"> ?<input type="radio" name="icon" (checked )?value="([^"]*)" (checked )?\/> ?<img src="([^"]*)"[^>]*alt="" draggable="false" \/> ([^<]*) ?<\/label>/g;
+    // Prototype B of M14: the empty Мешки is a React view, which writes checked before value and no
+    // space between tags; «Новый мешок» is still the template of the server.
     const picks = (page: string) =>
-      [...page.matchAll(pick)].map(([, key, checked, src]) => [key, checked !== undefined, src]);
+      [...page.matchAll(pick)].map(([, before, key, after, src]) => [
+        key,
+        before !== undefined || after !== undefined,
+        src,
+      ]);
     const expected = SIGN_FILES.map(([key, file]) => [
       key,
       key === 'pouch',
@@ -964,7 +984,7 @@ describe('the page of a pouch', () => {
         )![1]!;
       assert.equal((form.match(/<input type="radio" name="icon"/g) ?? []).length, 17);
       assert.doesNotMatch(form, /tabindex|disabled|<script|onclick/);
-      assert.match(form, /<fieldset class="signs" ?> <legend>Знак мешка<\/legend>/);
+      assert.match(form, /<fieldset class="signs" ?> ?<legend>Знак мешка<\/legend>/);
     }
   });
 });
@@ -1178,7 +1198,7 @@ describe('Летопись and a record', () => {
       assert.deepEqual(
         links,
         [
-          `<a class="link-plain" href="/saeckel/operations/${id}" aria-label="Открыть запись" aria-describedby="op-${id}" >`,
+          `<a class="link-plain" href="/saeckel/operations/${id}" aria-label="Открыть запись" aria-describedby="op-${id}">`,
         ],
         id,
       );
@@ -1402,7 +1422,7 @@ describe('the decor of Säckel (M10.5)', () => {
     const page = fold(await (await get('/saeckel/', 'anna')).text());
     assert.ok(
       page.includes(
-        `<span class="vignette sniff" aria-hidden="true" ><img src="${asset('img/empty-saeckel.webp')}" alt="" draggable="false" /><span class="cat" data-poke="sniff" ></span ></span>`,
+        `<span class="vignette sniff" aria-hidden="true"><img src="${asset('img/empty-saeckel.webp')}" alt="" draggable="false" /><span class="cat" data-poke="sniff"></span></span>`,
       ),
     );
     assert.deepEqual(

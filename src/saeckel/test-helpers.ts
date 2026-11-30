@@ -3,11 +3,10 @@
 // Database: hof_test as hof_saeckel. Nothing here registers a hook: each test file migrates,
 // empties the tables before each test and closes both pools itself.
 
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Pool } from 'pg';
+import { drawn } from '../draw.ts';
 import { createSaeckelApp, type CoreScripts, type CurrentUser, type SaeckelUser } from './app.ts';
 
 const password = process.env.HOF_SAECKEL_DB_PASSWORD;
@@ -37,60 +36,13 @@ export const app = createSaeckelApp(pool, signedIn, SETTINGS, CORE_SCRIPTS);
 export const deadPool = new Pool({ host: '127.0.0.1', port: 1 });
 export const appWithoutDatabase = createSaeckelApp(deadPool, signedIn, SETTINGS, CORE_SCRIPTS);
 
-// Prototype B of M14: the views of the way (Мешки, a pouch, Летопись) come as a shell with their
-// data; the React components draw them in the browser. A shell asked for here is drawn by the
-// same components on the server side (src/web/render.tsx, bundled for Node by esbuild once), and
-// its markup put into the shell, so the tests read the page as the browser shows it.
-let renderView: ((url: string, data: unknown, pictures: unknown) => string) | undefined;
-
-async function drawView(url: string, page: string): Promise<string> {
-  const shell = /<div id="app" data-session><\/div>/;
-  const data = /<script type="application\/json" id="hof-data">([^<]*)<\/script>/.exec(page);
-  const pictures = /<script type="application\/json" id="hof-pictures">([^<]*)<\/script>/.exec(
-    page,
-  );
-  if (!shell.test(page) || data === null || pictures === null) return page;
-  if (renderView === undefined) {
-    const { build } = await import('esbuild');
-    // Written inside node_modules, so that the packages it imports resolve as for any module.
-    const outfile = join(
-      import.meta.dirname,
-      '..',
-      '..',
-      'node_modules',
-      '.cache',
-      'hof',
-      'render.mjs',
-    );
-    await build({
-      entryPoints: [join(import.meta.dirname, '..', 'web', 'render.tsx')],
-      outfile,
-      bundle: true,
-      platform: 'node',
-      format: 'esm',
-      jsx: 'automatic',
-      packages: 'external',
-      logLevel: 'error',
-    });
-    const module = (await import(pathToFileURL(outfile).href)) as { renderView: typeof renderView };
-    renderView = module.renderView;
-  }
-  const view = renderView!(url, JSON.parse(data[1]!), JSON.parse(pictures[1]!));
-  // React closes an empty element as «…"/>», the templates of M13 as «…" />».
-  const markup = view.replaceAll('"/>', '" />');
-  return page.replace(shell, `<div id="app" data-session>${markup}</div>`);
-}
-
+// Prototype B of M14: a view address answers with a shell; drawn as the browser shows it
+// (src/draw.ts).
 export async function get(path: string, who?: string, target = app) {
   const response = await target.request(path, {
     headers: who === undefined ? {} : { 'x-test-user': who },
   });
-  if (!response.headers.get('Content-Type')?.startsWith('text/html')) return response;
-  const page = await response.text();
-  return new Response(await drawView(path, page), {
-    status: response.status,
-    headers: response.headers,
-  });
+  return drawn(path, response);
 }
 
 // A form as a browser sends it. A field given as a list is sent once for each value.
