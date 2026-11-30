@@ -114,14 +114,14 @@ inline-стилей нет (в отличие от полосы загрузки
 
 От `e3dba06`, строки кода по `git diff -w` без пустых строк и строк-комментариев.
 
-| Группа                        | Файлы                                                                                                                                    | Строк кода, + / − |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Инфраструктура и клей клиента | `main.tsx` 49, `way.tsx` 101, `queries.ts` 55, `styles.ts` 36, `links.tsx` 25; `fx.js` +71/−8, `calendar.js` +20/−6                      | 357 / 14          |
-| Виды                          | `court.tsx` 244, `saeckel.tsx` 535                                                                                                       | 779 / 0           |
-| Сервер                        | `core/app.ts` +65/−127, `saeckel/app.ts` +231/−230, `core/data.ts` 19, `saeckel/data.ts` 84, `embed.ts` 12, `main.ts` 1                  | 412 / 357         |
-| Сборка и инструменты          | `build.ts`, Dockerfile (стадия `bundle`), `.dockerignore`, CI, `package.json`, два `tsconfig.json`, ESLint, `.gitignore`                 | 69 / 4            |
-| Тесты                         | `saeckel/data.test.ts` 177 (новый), `draw.ts` 50 и `web/render.tsx` 24 (инфраструктура), правки остальных                                | 348 / 22          |
-| Зависимости                   | react, react-dom, react-router, @tanstack/react-query — в бандле; esbuild, @types/react(-dom), eslint-plugin-react-hooks — только сборка | 119,2 КБ gzip 1   |
+| Группа                        | Файлы                                                                                                                                                                                      | Строк кода, + / − |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| Инфраструктура и клей клиента | `main.tsx` 66, `way.tsx` 113, `queries.ts` 60, `styles.ts` 36, `links.tsx` 22; `fx.js` +78/−8, `calendar.js` +20/−6                                                                        | 395 / 14          |
+| Виды                          | `court.tsx` 244, `saeckel.tsx` 535                                                                                                                                                         | 779 / 0           |
+| Сервер                        | `core/app.ts` +65/−127, `saeckel/app.ts` +231/−230, `core/data.ts` 19, `saeckel/data.ts` 84, `embed.ts` 12, `main.ts` 1                                                                    | 412 / 357         |
+| Сборка и инструменты          | `build.ts`, Dockerfile (стадия `bundle`), `.dockerignore`, CI (шаги сборки и одна версия Node на обе стадии), `package.json`, два `tsconfig.json`, ESLint, `.gitignore`, `.prettierignore` | 74 / 6            |
+| Тесты                         | `saeckel/data.test.ts` 177 (новый), `draw.ts` 50 и `web/render.tsx` 24 (инфраструктура), правки остальных                                                                                  | 348 / 22          |
+| Зависимости                   | react, react-dom, react-router, @tanstack/react-query — в бандле; esbuild, @types/react(-dom), eslint-plugin-react-hooks — только сборка                                                   | 119,2 КБ gzip 1   |
 
 Все пакеты — `devDependencies`: серверу во время работы они не нужны, в образ попадает только
 бандл. Виды — построчный перенос шаблонов M13 в JSX; удалённые шаблоны — в «Сервер» (−357).
