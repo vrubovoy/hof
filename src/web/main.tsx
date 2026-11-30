@@ -6,6 +6,7 @@
 
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Component, StrictMode, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { CourtView } from './court.tsx';
@@ -63,20 +64,26 @@ addEventListener('pageshow', (event) => {
   if (!event.persisted) return;
   const shown = viewQuery(location.pathname, location.search);
   if (shown === null) return location.reload();
-  freshView(shown, new AbortController().signal).then(
+  freshView(shown).then(
     () => (app.hidden = false),
     () => location.reload(),
   );
 });
 
-createRoot(app).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <FullLoadOnError>
-          <Views />
-        </FullLoadOnError>
-      </BrowserRouter>
-    </QueryClientProvider>
-  </StrictMode>,
-);
+// The first view is drawn at once, while the module runs — before DOMContentLoaded — so that its
+// pictures are part of the load of the document, as those of a page of the server are (the
+// measurement of M14 takes the load as the moment the page is ready).
+const root = createRoot(app);
+flushSync(() => {
+  root.render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <FullLoadOnError>
+            <Views />
+          </FullLoadOnError>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+});
