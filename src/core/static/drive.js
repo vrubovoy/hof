@@ -2,11 +2,11 @@
 // (vendor/turbo-8.0.23.js, the file of the release as it is) and only the glue it needs. Never
 // merged into main: the comparison of M14.6 decides.
 //
-// Turbo follows a link to one of the views of DRIVEN (Двор, Мешки, a pouch, Летопись) in this
+// Turbo follows a link to one of the views of DRIVEN (Двор, Мешки, a pouch, Летопись, a record) in this
 // document: it asks the server for the page, as the browser would, and puts its <body> in place of
 // this one. Any other address — the pages not moved yet, the sign-in and the way out — is opened by
 // the browser itself, as before. A form goes through Turbo only when its markup asks for it
-// (data-turbo="true", M14.3: «Записать трату»); every other form is the browser's. The music, the
+// (data-turbo="true", M14.3: «Записать трату», a record changed); every other form is the browser's. The music, the
 // AudioContext and every script stay alive between the views; fx.js keeps the effects of a view
 // to its view (turbo:render) and asks for the render to wait for the animation of the way away.
 //
@@ -30,8 +30,9 @@
 //   by fetch (urlencoded, as the browser would) and does not repeat it; fx.js lets the form go
 //   once (its guard) and Turbo keeps the button disabled while it goes. The answer of the server
 //   is drawn as it came: 303 — the view it leads to, where the act of the form (data-fx) is said
-//   to have arrived (fx.js: the coins); 400 — the same page with the errors, what was typed and the
-//   focus on the field refused, at the address of the page; 404, 403 and 500 — their pages. No
+//   to have arrived (fx.js: the coins) and the place the form names (data-anchor) is gone to;
+//   400 — the same page with the errors, what was typed and the focus on the field refused, at
+//   the address of the page; 404, 403 and 500 — their pages. No
 //   network when the form is sent: nothing goes, and the page says so. The connection broken
 //   after the form went, or the answer given up for another visit (a press, Back): the server may
 //   have written it or not, and the page says that it is not known and where to look. Nothing is
@@ -49,6 +50,8 @@ export const DRIVEN = Object.freeze([
   /^\/saeckel\/$/,
   /^\/saeckel\/pouches\/[1-9]\d*$/,
   /^\/saeckel\/history$/,
+  // M14.3: a record of Летопись, to read and to change.
+  /^\/saeckel\/operations\/[1-9]\d*$/,
 ]);
 
 /**
@@ -182,9 +185,11 @@ function start() {
   let skips = 0;
   let muted = false;
   // A form Turbo sent whose answer leads to a view: the act of the form (data-fx), said to have
-  // arrived when that view is put in place.
-  /** @type {{ href: string, act: string | undefined } | null} */
+  // arrived when that view is put in place, and the place of the view to go to (data-anchor).
+  /** @type {{ href: string, act: string | undefined, anchor: string | undefined } | null} */
   let written = null;
+  /** The place to go to once the view of a form's answer is put in place. @type {string | undefined} */
+  let anchor;
   // A form whose answer was given up for another visit: the next view says so.
   let left = false;
   /** @type {any} */ (window).hofDrive = Object.freeze({
@@ -239,7 +244,7 @@ function start() {
       say('lost', form);
     } else {
       const href = writtenTo(detail, location.origin);
-      written = href === null ? null : { href, act: form.dataset.fx };
+      written = href === null ? null : { href, act: form.dataset.fx, anchor: form.dataset.anchor };
     }
   });
 
@@ -302,15 +307,28 @@ function start() {
       performance.mark('hof:view');
       // The act of a form arrives with the view its answer led to (fx.js reads it), never with
       // another one.
-      if (written !== null && written.href === location.href && written.act !== undefined) {
+      const came = written !== null && written.href === location.href;
+      if (came && written?.act !== undefined) {
         document.documentElement.dataset.arrived = written.act;
       }
+      anchor = came ? written?.anchor : undefined;
       written = null;
       if (left) say('left', null);
       left = false;
     },
     true,
   );
+
+  // The address a redirect gives to fetch has no #place (the fragment of Location is not told),
+  // so a form names it itself; Turbo has scrolled the view to its top by turbo:load.
+  document.addEventListener('turbo:load', () => {
+    const target = anchor === undefined ? null : document.getElementById(anchor);
+    if (target !== null) {
+      history.replaceState(history.state, '', `#${anchor}`);
+      target.scrollIntoView();
+    }
+    anchor = undefined;
+  });
 
   addEventListener('pagehide', (event) => {
     if (event.persisted && driven(location.href)) document.body.style.visibility = 'hidden';

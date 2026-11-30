@@ -1342,7 +1342,9 @@ function operationPage(operation: Operation, money: MoneyFormat, place: HistoryP
 // «Удалить» stand in a row: «Сохранить» belongs to the form by its `form`, «Удалить» is a
 // <details> (§4.1) whose opening is the confirmation — no script, and no form inside another.
 // Both forms carry the place in «Летопись» the record was opened from (M13.6), and «Летопись» on
-// the band of the phone leads back to it.
+// the band of the phone leads back to it. Prototype A of M14.3: Turbo sends «Сохранить»
+// (data-turbo, drive.js of Hof); the row of the record its answer leads to is named again
+// (data-anchor), as Turbo loses the #op of the redirect. «Удалить» is the browser's.
 function operationEditPage(
   operation: Operation,
   pouches: readonly { id: number; name: string }[],
@@ -1371,7 +1373,14 @@ function operationEditPage(
     },
     html`<div class="sk-form record">
       <h1 class="title t-2">${KIND_LABELS[operation.kind]} · ${dateForField(operation.date)}</h1>
-      <form id="record" class="entry" method="post" action="/saeckel/operations/${operation.id}">
+      <form
+        id="record"
+        class="entry"
+        method="post"
+        action="/saeckel/operations/${operation.id}"
+        data-turbo="true"
+        data-anchor="op-${operation.id}"
+      >
         ${placeFields(place)} ${body}
         <p class="hint">Вид записи не меняется. Удаление попросит подтверждения.</p>
       </form>

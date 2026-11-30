@@ -1274,9 +1274,9 @@ describe('Летопись and a record', () => {
     for (const id of [1, 3]) {
       const page = await (await get(`/saeckel/operations/${id}`, 'anna')).text();
       assert.deepEqual(
-        [...page.matchAll(/<form\b[^>]*>/g)].map(([form]) => form),
+        [...page.matchAll(/<form\b[^>]*>/g)].map(([form]) => form.replace(/\s+/g, ' ')),
         [
-          `<form id="record" class="entry" method="post" action="/saeckel/operations/${id}">`,
+          `<form id="record" class="entry" method="post" action="/saeckel/operations/${id}" data-turbo="true" data-anchor="op-${id}" >`,
           `<form method="post" action="/saeckel/operations/${id}/delete">`,
         ],
       );
@@ -1289,7 +1289,7 @@ describe('Летопись and a record', () => {
       );
       // The form of the record has no button of its own: «Сохранить» stands beside «Удалить»
       // and belongs to it by `form`.
-      const record = /<form id="record"[\s\S]*?<\/form>/.exec(page)![0];
+      const record = /<form\s+id="record"[\s\S]*?<\/form>/.exec(page)![0];
       assert.ok(!record.includes('<button'));
       assert.ok(
         page.includes(

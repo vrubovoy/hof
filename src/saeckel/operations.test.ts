@@ -155,7 +155,7 @@ describe('the page of a record', () => {
       assert.equal(wayBack(page), `/saeckel/history#op-${id} Летопись`, heading);
       for (const text of [
         `<h1 class="title t-2">${heading}</h1>`,
-        `<form id="record" class="entry" method="post" action="/saeckel/operations/${id}">`,
+        `<form id="record" class="entry" method="post" action="/saeckel/operations/${id}" data-turbo="true" data-anchor="op-${id}" >`,
         '<label for="amount">Сумма, ₽</label>',
         '<p class="hint">Вид записи не меняется. Удаление попросит подтверждения.</p>',
         '<button type="submit" form="record" class="btn btn-ochre">Сохранить</button>',
@@ -190,8 +190,8 @@ describe('the page of a record', () => {
     for (const id of [kept, income]) {
       const page = await (await get(`/saeckel/operations/${id}`, 'anna')).text();
       assert.ok(
-        page.includes(
-          `<form id="record" class="entry" method="post" action="/saeckel/operations/${id}">`,
+        fold(page).includes(
+          `<form id="record" class="entry" method="post" action="/saeckel/operations/${id}" data-turbo="true" data-anchor="op-${id}" >`,
         ),
         String(id),
       );

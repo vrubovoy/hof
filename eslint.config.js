@@ -62,6 +62,7 @@ export default defineConfig(
         document: 'readonly',
         fetch: 'readonly',
         getComputedStyle: 'readonly',
+        history: 'readonly',
         innerHeight: 'readonly',
         innerWidth: 'readonly',
         localStorage: 'readonly',

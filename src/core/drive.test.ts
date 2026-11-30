@@ -30,7 +30,7 @@ describe('drive: the copy of Turbo', () => {
 describe('drive: the views Turbo opens in this document', () => {
   const origin = 'https://hof.example';
 
-  test('Двор, Мешки, a pouch and Летопись with its pages', () => {
+  test('Двор, Мешки, a pouch, Летопись with its pages and a record of it', () => {
     for (const href of [
       '/',
       '/saeckel/',
@@ -39,10 +39,12 @@ describe('drive: the views Turbo opens in this document', () => {
       '/saeckel/history',
       '/saeckel/history?page=2',
       'https://hof.example/saeckel/history?pouch=3',
+      '/saeckel/operations/5',
+      '/saeckel/operations/5?page=2&pouch=3',
     ]) {
       assert.equal(drives(href, origin), true, href);
     }
-    assert.equal(DRIVEN.length, 4);
+    assert.equal(DRIVEN.length, 5);
   });
 
   test('not the pages not moved yet, the sign-in, forms, files or another origin', () => {
@@ -58,7 +60,8 @@ describe('drive: the views Turbo opens in this document', () => {
       '/saeckel/pouches/0',
       '/saeckel/pouches/1/edit',
       '/saeckel/pouches/1/expense',
-      '/saeckel/operations/5',
+      '/saeckel/operations/0',
+      '/saeckel/operations/5/delete',
       '/static/hof.css',
       'https://other.example/saeckel/',
       'http://hof.example/saeckel/',
