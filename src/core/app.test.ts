@@ -4,6 +4,7 @@
 // first-run gate and the Core routes. Database: hof_test as hof_core; the first-run state is the
 // real one, its key read from the log.
 
+import type { CourtData } from './data.ts';
 import { drawn } from '../draw.ts';
 import assert from 'node:assert/strict';
 import { createHook } from 'node:async_hooks';
@@ -2778,6 +2779,55 @@ describe('log audit, M4', () => {
 // no script, nothing from another site; every file they name is served from /static/, and every
 // file of the static folder is named by them (the licence of the font aside). The next pages of
 // M8 join the list as they are drawn.
+// Prototype B of M14 (Issue #167): the JSON read of the courtyard for its React view, and the
+// data the shell of / embeds.
+describe('the courtyard as data', () => {
+  const raw = (app: App, path: string, headers: Record<string, string> = {}) =>
+    app.request(path, { headers: { host: HOST, ...headers } });
+
+  test('without a session: 401, no-store, never the redirect a page gets', async (t) => {
+    const { app } = await found(t);
+    const res = await raw(app, '/data/court');
+    assert.equal(res.status, 401);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.equal(res.headers.get('location'), null);
+    assert.deepEqual(await res.json(), { error: 'session' });
+  });
+
+  test('the administrator alone; anyone else: who, the services, the bundle and the stylesheet', async (t) => {
+    const { app, cookie } = await found(t);
+    const owner = await raw(app, '/data/court', { cookie });
+    assert.equal(owner.status, 200);
+    assert.equal(owner.headers.get('cache-control'), 'no-store');
+    assert.equal(owner.headers.get('hof-bundle'), coreStatic.url('build/app.js'));
+    assert.equal(owner.headers.get('hof-css'), coreStatic.url('hof.css'));
+    const data = (await owner.json()) as CourtData;
+    assert.deepEqual(data.user, { label: 'owner · хозяин', isAdmin: true });
+    assert.equal(data.alone, true);
+    assert.deepEqual(
+      data.services.map(({ name, path }) => [name, path]),
+      [['Säckel', '/saeckel/']],
+    );
+    const anna = `__Host-hof=${await addSession(await addUser('anna'))}`;
+    const hers = (await (await raw(app, '/data/court', { cookie: anna })).json()) as CourtData;
+    assert.deepEqual(hers.user, { label: 'anna', isAdmin: false });
+    assert.equal(hers.alone, false);
+    const again = (await (await raw(app, '/data/court', { cookie })).json()) as CourtData;
+    assert.equal(again.alone, false);
+  });
+
+  test('the shell of / embeds the data of /data/court', async (t) => {
+    const { app, cookie } = await found(t);
+    const page = await (await raw(app, '/', { cookie })).text();
+    const data = /<script type="application\/json" id="hof-data">([^<]*)<\/script>/.exec(page);
+    assert.ok(data !== null);
+    assert.deepEqual(
+      JSON.parse(data[1]!),
+      await (await raw(app, '/data/court', { cookie })).json(),
+    );
+  });
+});
+
 describe('the shell and the courtyard', () => {
   // The links of each part of a page: the banner, the bar of the phone, the signs on the map and
   // the signs in the list under it.
