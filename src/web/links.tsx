@@ -3,7 +3,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { AnchorHTMLAttributes } from 'react';
 import { useHref, useLinkClickHandler } from 'react-router';
-import { viewQuery } from './queries.ts';
+import { viewOptions, viewQuery } from './queries.ts';
 
 // A link of the views: the markup of M13 (class, href, then the rest), followed by React Router.
 // Link of React Router puts href after the other attributes; the pages keep their order.
@@ -22,11 +22,11 @@ export function Link({
   );
 }
 
-// The data of a view: the way has put it in the cache before the view is shown.
+// The data of a view. The way has asked the server for them just before it put the view in place
+// (freshView in way.tsx), so the view only reads the cache: staleTime Infinity — no request when it
+// is mounted, none on focus or reconnection. The query function is the real one, should the data
+// ever be missing.
 export function useView<T>(pathname: string, search = ''): T {
   const query = viewQuery(pathname, search)!;
-  return useSuspenseQuery<T>({
-    queryKey: query.key,
-    queryFn: () => Promise.reject(new Error('not loaded')),
-  }).data;
+  return useSuspenseQuery({ ...viewOptions(query), staleTime: Infinity }).data as T;
 }

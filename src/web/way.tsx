@@ -8,12 +8,18 @@
 // itself and draws the page of the server.
 //
 // The effects are those of fx.js of Hof, outside React, asked for by events of the document:
-// hof:leave (the way away of a link, its length back in detail.ms), hof:arrive (the way in) and
-// hof:view (a view is in place: the living courtyard is set up again).
+// hof:leave (the way away of a link, its length back in detail.ms), hof:arrive (the way in),
+// hof:stay (the way away given up: another move came first) and hof:view (a view is in place: the
+// living courtyard is set up again).
+//
+// A move given up cancels its query (TanStack Query aborts the request and reverts the query). The
+// promise of a fetch cancelled so may still resolve, with the data the query had: whether the view
+// changes is decided by `left`, set before the cancel, never by the result.
 
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { NavigationType, useLocation, useNavigationType, type Location } from 'react-router';
-import { freshView, queryClient, SessionOver, viewQuery } from './queries.ts';
+import { isCancelledError } from '@tanstack/react-query';
+import { cancelView, freshView, queryClient, SessionOver, viewQuery } from './queries.ts';
 import { switchStylesheet } from './styles.ts';
 
 // The link pressed last, read when the address it leads to comes: a plain press on a link of the
@@ -75,15 +81,18 @@ export function useShownLocation(): Location {
       return;
     }
     const away = leave(type);
-    const cancel = new AbortController();
-    Promise.all([freshView(query, cancel.signal), sleep(away.ms)]).then(
+    // `left`: another move came first (a link, Back); `done`: this view is in place.
+    let left = false;
+    let done = false;
+    Promise.all([freshView(query), sleep(away.ms)]).then(
       () => {
-        if (cancel.signal.aborted) return;
+        if (left) return;
+        done = true;
         places.set(shown.location.key, window.scrollY);
         setShown({ location, fx: away.fx });
       },
       (error: unknown) => {
-        if (cancel.signal.aborted) return;
+        if (left || isCancelledError(error)) return;
         if (error instanceof SessionOver) {
           void queryClient.cancelQueries();
           queryClient.clear();
@@ -91,7 +100,14 @@ export function useShownLocation(): Location {
         loadByBrowser(location);
       },
     );
-    return () => cancel.abort();
+    return () => {
+      left = true;
+      if (done) return;
+      // The request of this move is aborted, and a page turned away or gone through its door for
+      // it comes back (hof:stay of fx.js) — the next move turns it away again if it has to.
+      void cancelView(query);
+      if (away.link !== null) document.dispatchEvent(new CustomEvent('hof:stay'));
+    };
   }, [location, type, shown.location.key]);
 
   // The stylesheet of the view's module, switched in the commit of the view, before its frame.
@@ -117,6 +133,9 @@ export function useShownLocation(): Location {
 // history: Back and Forward come back to the same place (M13 had it from the back/forward cache).
 const places = new Map<string, number>();
 
+// The view of the page the browser loaded is not marked as a view of the way (ViewPlace).
+let firstView = true;
+
 // The title, the scroll and the focus of a view that has just been put in place; the mark
 // hof:view of the measurement, taken away at once so that marks do not pile up in one document
 // (M14.2, the journal of Turbo, item 16).
@@ -131,8 +150,13 @@ export function ViewPlace({ title, children }: { title: string; children: ReactN
     if (place !== undefined) window.scrollTo(0, place);
     else if (location.hash === '') window.scrollTo(0, 0);
     else document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    performance.mark('hof:view');
-    performance.clearMarks('hof:view');
+    // The contract of the measurement (M14.1): a view drawn without a new document says so; the
+    // first view of a document is the document's own, which says so with its load.
+    if (firstView) firstView = false;
+    else {
+      performance.mark('hof:view');
+      performance.clearMarks('hof:view');
+    }
   }, [location.key, location.hash, type]);
   return children;
 }

@@ -2,7 +2,7 @@
 // of M14: nothing optimistic, nothing kept between visits (no persist), no retries, requests even
 // when the browser thinks it is offline, and data always asked again before a view is shown.
 
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, queryOptions } from '@tanstack/react-query';
 import { loadStylesheet, type Module } from './styles.ts';
 
 export const queryClient = new QueryClient({
@@ -70,13 +70,24 @@ export function viewQuery(pathname: string, search: string): ViewQuery | null {
   return null;
 }
 
-// Fresh data of a view, from the server, whatever the cache holds: fetchQuery with staleTime 0
-// asks every time (ensureQueryData would give what is cached). The signal cancels it when the
-// person goes elsewhere first.
-export function freshView(query: ViewQuery, signal: AbortSignal) {
-  return queryClient.fetchQuery({
+// The query of a view: its key, and how its data come — readJson with the signal of TanStack
+// Query, which aborts the request when the query is cancelled (cancelView).
+export function viewOptions(query: ViewQuery) {
+  return queryOptions({
     queryKey: query.key,
-    queryFn: () => readJson(query.url, query.module, signal),
-    staleTime: 0,
+    queryFn: ({ signal }) => readJson(query.url, query.module, signal),
   });
+}
+
+// Fresh data of a view, from the server, whatever the cache holds: fetchQuery with staleTime 0
+// asks every time (ensureQueryData would give what is cached).
+export function freshView(query: ViewQuery) {
+  return queryClient.fetchQuery({ ...viewOptions(query), staleTime: 0 });
+}
+
+// The person went elsewhere before the data came: the request is aborted and the query goes back
+// to the state it had (TanStack Query reverts a cancelled fetch), so a later fetchQuery of the same
+// key starts a new request instead of joining the cancelled one.
+export function cancelView(query: ViewQuery) {
+  return queryClient.cancelQueries({ queryKey: query.key, exact: true });
 }

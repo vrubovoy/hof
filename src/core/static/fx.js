@@ -1018,8 +1018,8 @@ function start() {
   // stay here, outside React. hof:leave — a link of a view pressed: the page turns away or goes
   // through a door as above, but does not follow the link; detail.fx and detail.ms say which
   // effect and how long (0: none to wait for). hof:arrive — the next view is in place: it comes in
-  // as a page loaded after such a link would, with its sound. hof:view — the views changed: the
-  // living courtyard is set up again (below).
+  // as a page loaded after such a link would, with its sound. hof:stay — that way was given up.
+  // hof:view — the views changed: the living courtyard is set up again (below).
   const ARRIVE_CLASS = {
     left: 'from-right',
     right: 'from-left',
@@ -1047,6 +1047,15 @@ function start() {
     if (away === 'go-door') ({ away, ms } = goThrough(detail.link.dataset.door));
     root.classList.add(away);
     detail.ms = ms;
+  });
+  // hof:stay — the way of a link was given up before the next view came (Back pressed at once,
+  // another link): the page comes back as it was, its door closed.
+  document.addEventListener('hof:stay', () => {
+    root.classList.remove(...LEAVING);
+    for (const open of document.querySelectorAll('.door.open')) open.classList.remove('open');
+    for (const inner of document.querySelectorAll('.court-inner')) {
+      if (inner instanceof HTMLElement) inner.style.removeProperty('transform-origin');
+    }
   });
   document.addEventListener('hof:arrive', (event) => {
     if (!(event instanceof CustomEvent)) return;
