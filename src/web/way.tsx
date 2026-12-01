@@ -19,7 +19,7 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { NavigationType, useLocation, useNavigationType, type Location } from 'react-router';
 import { isCancelledError } from '@tanstack/react-query';
-import { say, writeCount } from './expense.ts';
+import { freshAfterWrites, say } from './expense.ts';
 import { cancelView, freshView, Outdated, queryClient, SessionOver, viewQuery } from './queries.ts';
 import { switchStylesheet } from './styles.ts';
 
@@ -91,11 +91,7 @@ export function useShownLocation(): Location {
     let left = false;
     let done = false;
     // Data asked before a record was written are old: asked again before they are shown.
-    const seen = writeCount();
-    const data = freshView(query).then((fresh) =>
-      writeCount() === seen ? fresh : freshView(query),
-    );
-    Promise.all([data, sleep(away.ms)]).then(
+    freshAfterWrites(() => freshView(query), sleep(away.ms)).then(
       () => {
         if (left) return;
         done = true;

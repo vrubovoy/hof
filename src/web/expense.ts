@@ -159,25 +159,40 @@ export function sayRefusal(refusal: string, from: string) {
 }
 
 // The money POST has its answer, whatever it is.
-export function ended() {
+// `written`: the record is written and the person is still at its form — the form stays shut
+// until the view after it is in place: the old form, still shown while that view comes, would
+// send the same record again.
+export function ended(written: boolean) {
   pending = false;
+  if (written) shut = true;
 }
 
 // Another view is in place: what was said belongs to the one before. A POST still on its way keeps
 // its guard; its outcome is said where the person is then.
-if (typeof document !== 'undefined') {
-  document.addEventListener('hof:view', () => {
-    shut = false;
-    set(null);
-  });
+export function viewShown() {
+  shut = false;
+  set(null);
 }
+if (typeof document !== 'undefined') document.addEventListener('hof:view', viewShown);
 
 // A record written: every view of Säckel is old now. The view shown is asked again at once when the
 // person is no longer at the form (they went elsewhere while it was sent); otherwise the way to
-// the record written asks for its view. Views on their way count the writes (writeCount): data
-// asked before a write are asked again before they are shown.
+// the record written asks for its view. Views on their way count the writes (freshAfterWrites).
 let writes = 0;
-export const writeCount = () => writes;
+
+// The data of a view on its way (`ask`) and what is waited for beside them (the page turning
+// away): data asked before a record was written — while they came, or while the page still turned
+// after they had come — are asked again, until none was written meanwhile; only then is the view
+// shown.
+export async function freshAfterWrites(ask: () => Promise<unknown>, wait: Promise<unknown>) {
+  let seen = writes;
+  await Promise.all([ask(), wait]);
+  while (writes !== seen) {
+    seen = writes;
+    await ask();
+  }
+}
+
 export function moneyWritten(stillHere: boolean) {
   writes += 1;
   void queryClient.invalidateQueries({

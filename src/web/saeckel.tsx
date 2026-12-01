@@ -678,8 +678,8 @@ function ExpenseForm({
     mutationFn: ({ body }: { body: URLSearchParams; from: string }) => sendExpense(pouchId, body),
     // Here, not at mutate: the outcome is acted on also when the person has gone elsewhere.
     onSuccess: (sent, { from }) => {
-      ended();
       const here = entryNow() === from;
+      ended(sent.kind === 'written' && here);
       if (sent.kind === 'written') {
         moneyWritten(here);
         if (!here) return;
@@ -775,8 +775,8 @@ function RecordForm({ data, form }: { data: RecordData; form: RecordFormData }) 
   const mutation = useMutation({
     mutationFn: ({ body }: { body: URLSearchParams; from: string }) => sendRecord(data.id, body),
     onSuccess: (sent, { from }) => {
-      ended();
       const here = entryNow() === from;
+      ended(sent.kind === 'saved' && here);
       if (sent.kind === 'saved') {
         moneyWritten(here);
         return here ? navigate(sent.back, { state: { written: 'record' } }) : undefined;
