@@ -20,6 +20,7 @@ import {
   type SaeckelPictures,
   type SaeckelViewData,
   type ColumnData,
+  type ExpenseAnswer,
   type HistoryData,
   type MovementData,
   type PouchData,
@@ -1669,6 +1670,46 @@ export function createSaeckelApp(
     return { balance, movements: await recentMovements(pouchId, userId) };
   }
 
+  // An expense written (§4.1, §4.8): one transaction that locks the row of the pouch before it
+  // looks at the storeroom. The lock is what M5.4 needs: a pouch cannot go into the storeroom
+  // between this check and the INSERT, and its archiving, which takes the same lock, then sees
+  // this expense in the balance. The lock the foreign key takes would not do: it does not
+  // conflict with UPDATE is_archived. The new record's id, or why there is none: the pouch is
+  // gone, or went into the storeroom since it was looked up. Prototype B of M14: the one write
+  // of an expense, for the page form and for the JSON of the React views.
+  async function writeExpense(
+    pouchId: number,
+    userId: number,
+    entry: Entry,
+  ): Promise<number | 'missing' | 'archived'> {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const locked = await client.query<{ is_archived: boolean }>(
+        'SELECT is_archived FROM pouches WHERE id = $1 AND user_id = $2 FOR UPDATE',
+        [pouchId, userId],
+      );
+      const row = locked.rows[0];
+      if (row === undefined || row.is_archived) {
+        await client.query('ROLLBACK');
+        return row === undefined ? 'missing' : 'archived';
+      }
+      const inserted = await client.query<{ id: number }>(
+        `INSERT INTO operations (user_id, kind, amount, currency, from_pouch_id, date, note)
+         VALUES ($1, 'expense', $2, $3, $4, $5, $6) RETURNING id`,
+        [userId, entry.cents, settings.currency, pouchId, entry.date, entry.note],
+      );
+      await client.query('COMMIT');
+      return inserted.rows[0]!.id;
+    } catch (error) {
+      // The connection may already be broken; the original error matters more.
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   // The record of the :id in the path, if it is the user's, with its pouches: no such record, a
   // wrong id and the record of somebody else are all null, and the caller answers the same 404.
   async function findOperation(idInPath: string, userId: number): Promise<Operation | null> {
@@ -1915,6 +1956,30 @@ export function createSaeckelApp(
     return view === null ? c.json({ error: 'not found' }, 404) : c.json(historyData(view));
   });
 
+  // Prototype B of M14 (Issue #168): «Записать трату» of the React views. The same form as the page
+  // sends (urlencoded: the common checks of main.ts take no other body), the same parsing and the
+  // same write (writeExpense); the answer is JSON instead of a page: 201 and the id of the record
+  // written, 400 and why nothing was written — the errors of the fields, or the refusal of a pouch
+  // in the storeroom — 404 for no such pouch of this user, 401 without a session.
+  saeckel.post('/saeckel/data/pouches/:id/expense', signedInJson, async (c) => {
+    const userId = c.get('user').id;
+    const pouch = await findPouch(c.req.param('id'), userId);
+    if (pouch === null) return c.json({ error: 'not found' }, 404);
+    // Already seen by the look-up; the check that counts is the one under the lock.
+    if (pouch.is_archived) return c.json({ refusal: ARCHIVED_ERROR } satisfies ExpenseAnswer, 400);
+    const { form, entry } = parseEntry(
+      await c.req.parseBody(),
+      today(settings.timeZone, new Date()),
+    );
+    if (entry === null) return c.json({ errors: form.errors } satisfies ExpenseAnswer, 400);
+    const outcome = await writeExpense(pouch.id, userId, entry);
+    if (outcome === 'missing') return c.json({ error: 'not found' }, 404);
+    if (outcome === 'archived') {
+      return c.json({ refusal: ARCHIVED_ERROR } satisfies ExpenseAnswer, 400);
+    }
+    return c.json({ id: outcome } satisfies ExpenseAnswer, 201);
+  });
+
   saeckel.get('/saeckel/', signedIn, async (c) =>
     c.html(shellPage('Säckel — мешки', await pouchesData(c.get('user').id))),
   );
@@ -1966,11 +2031,8 @@ export function createSaeckelApp(
     return c.html(shellPage(`Säckel — ${data.pane.pouch.name}`, data));
   });
 
-  // An expense (§4.1, §4.8): the pouch, then the form, then one transaction that locks the row
-  // of the pouch before it looks at the storeroom. The lock is what M5.4 needs: a pouch cannot
-  // go into the storeroom between this check and the INSERT, and its archiving, which takes
-  // the same lock, then sees this expense in the balance. The lock the foreign key takes would
-  // not do: it does not conflict with UPDATE is_archived.
+  // An expense (§4.1, §4.8): the pouch, then the form, then the write under the lock of the pouch
+  // (writeExpense).
   saeckel.post('/saeckel/pouches/:id/expense', signedIn, async (c) => {
     const userId = c.get('user').id;
     const pouch = await findPouch(c.req.param('id'), userId);
@@ -1996,36 +2058,7 @@ export function createSaeckelApp(
       return c.html(pouchPage(pouch, { ...state, form }, money, await columnOf(userId)), 400);
     }
 
-    // The new record's id, or why there is none.
-    let outcome: number | 'missing' | 'archived';
-    const client = await pool.connect();
-    try {
-      await client.query('BEGIN');
-      const locked = await client.query<{ is_archived: boolean }>(
-        'SELECT is_archived FROM pouches WHERE id = $1 AND user_id = $2 FOR UPDATE',
-        [pouch.id, userId],
-      );
-      const row = locked.rows[0];
-      if (row === undefined || row.is_archived) {
-        outcome = row === undefined ? 'missing' : 'archived';
-        await client.query('ROLLBACK');
-      } else {
-        const inserted = await client.query<{ id: number }>(
-          `INSERT INTO operations (user_id, kind, amount, currency, from_pouch_id, date, note)
-           VALUES ($1, 'expense', $2, $3, $4, $5, $6) RETURNING id`,
-          [userId, entry.cents, settings.currency, pouch.id, entry.date, entry.note],
-        );
-        await client.query('COMMIT');
-        outcome = inserted.rows[0]!.id;
-      }
-    } catch (error) {
-      // The connection may already be broken; the original error matters more.
-      await client.query('ROLLBACK').catch(() => undefined);
-      throw error;
-    } finally {
-      client.release();
-    }
-
+    const outcome = await writeExpense(pouch.id, userId, entry);
     if (outcome === 'missing') return c.notFound();
     // The pouch went into the storeroom since it was looked up.
     if (outcome === 'archived') return refuseArchived();

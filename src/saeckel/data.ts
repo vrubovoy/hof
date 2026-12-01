@@ -31,7 +31,7 @@ export interface MovementData {
   expense: boolean;
 }
 
-// The fields «Записать трату» starts with; the form itself is still sent by the browser (M14.5).
+// The fields «Записать трату» starts with (M14.5: the form is sent by the view, ExpenseAnswer).
 export interface ExpenseFormData {
   symbol: string;
   date: string;
@@ -102,3 +102,10 @@ export interface HistoryData {
 
 // The data of the view a shell is drawn for, embedded into it (src/saeckel/app.ts).
 export type SaeckelViewData = PouchesData | PouchData | HistoryData;
+
+// The answer of «Записать трату» of the views (POST /saeckel/data/pouches/:id/expense): 201 — the
+// id of the record written; 400 — nothing written: the errors of the fields, as the page form
+// shows them, or the refusal of a pouch in the storeroom.
+export type ExpenseField = 'amount' | 'date' | 'note';
+export type ExpenseAnswer =
+  { id: number } | { errors: Partial<Record<ExpenseField, string>> } | { refusal: string };
