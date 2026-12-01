@@ -29,6 +29,7 @@ import {
   operations,
   pouchLines,
   pouches,
+  textOf,
   treasurySum,
   wayBack,
 } from './test-helpers.ts';
@@ -1296,9 +1297,10 @@ describe('Летопись and a record', () => {
       );
       // Each form closes before the next one opens.
       assert.doesNotMatch(page, /<form\b(?:(?!<\/form>)[\s\S])*<form\b/);
+      // M14.5: a React view, without spaces between tags.
       assert.ok(
         fold(page).includes(
-          `<details class="delete"> <summary class="btn btn-danger">Удалить</summary> <form method="post" action="/saeckel/operations/${id}/delete"> <button type="submit" class="btn btn-danger">Удалить запись</button> </form> </details>`,
+          `<details class="delete"><summary class="btn btn-danger">Удалить</summary><form method="post" action="/saeckel/operations/${id}/delete"><button type="submit" class="btn btn-danger">Удалить запись</button></form></details>`,
         ),
       );
       // The form of the record has no button of its own: «Сохранить» stands beside «Удалить»
@@ -1350,16 +1352,27 @@ describe('Летопись and a record', () => {
     const deleted = await post(`/saeckel/operations/${id}/delete`, {}, 'anna');
     assert.deepEqual([read.status, changed.status, deleted.status], [200, 400, 400]);
     const page = await read.text();
-    for (const answer of [changed, deleted]) assert.equal(await answer.text(), page);
+    // M14.5: the page is a React view; the refusals are still the template of the server — the
+    // same record to read, word for word.
+    for (const answer of [changed, deleted]) {
+      const refused = await answer.text();
+      const words = (html: string) =>
+        textOf(mainPart(html).split('</main>')[0]!).replace(/\s+/g, '');
+      assert.equal(words(refused), words(page));
+      assert.ok(!refused.includes('<form') && !refused.includes('<input'));
+    }
     const folded = fold(page);
-    assert.ok(
-      folded.includes(
-        `<p class="note note-error"> Мешок «<a class="link" href="/saeckel/pouches/${old}">Старый</a>» в Кладовой: запись с ним не исправляется и не удаляется. Сначала верните мешок. </p>`,
+    assert.match(
+      folded,
+      new RegExp(
+        `<p class="note note-error"> ?Мешок «<a class="link" href="/saeckel/pouches/${old}">Старый</a>» в Кладовой: запись с ним не исправляется и не удаляется. Сначала верните мешок. ?</p>`,
       ),
     );
     assert.deepEqual(
       [
-        ...folded.matchAll(/<div class="line[^"]*"> <dt>([^<]*)<\/dt> <dd>([^<]*)<\/dd> <\/div>/g),
+        ...folded.matchAll(
+          /<div class="line[^"]*"> ?<dt>([^<]*)<\/dt> ?<dd>([^<]*)<\/dd> ?<\/div>/g,
+        ),
       ].map(([, term, value]) => `${term}: ${value}`),
       ['Сумма: 1 240,50 ₽', 'Дата: 05.10.2026', 'Из мешка: Старый', 'Заметка: овощи'],
     );

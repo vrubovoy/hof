@@ -1,5 +1,6 @@
-// Prototype B of M14 (Issue #168): «Записать трату» of the views, by the rules for money of the
-// plan of M14. The form goes to POST /saeckel/data/pouches/:id/expense (urlencoded, as the page
+// Prototype B of M14 (Issue #168): «Записать трату» of the views — and, the exercise of M14.5,
+// «Сохранить» of a record — by the rules for money of the plan of M14. The form goes to its JSON
+// (POST /saeckel/data/pouches/:id/expense, /saeckel/data/operations/:id; urlencoded, as the page
 // form) once: a synchronous guard of this document lets one money POST go at a time, and none
 // while an earlier one has an outcome nobody knows — isPending of useMutation alone would let a
 // second press through before React draws again. Nothing is repeated, nothing is held to be sent
@@ -16,55 +17,95 @@
 // note says it is written, and nothing offers to send it again.
 
 import { useSyncExternalStore } from 'react';
-import type { ExpenseAnswer, ExpenseField } from '../saeckel/data.ts';
+import type {
+  ExpenseAnswer,
+  ExpenseField,
+  RecordAnswer,
+  RecordData,
+  RecordField,
+} from '../saeckel/data.ts';
 import { queryClient } from './queries.ts';
+
+// What became of a money POST, whatever form sent it: the answer of the server (`answer` null when
+// its body could not be read), or one of the outcomes every form treats alike.
+type Answered<T> =
+  | { kind: 'answered'; status: number; answer: T | null }
+  | { kind: 'session' }
+  | { kind: 'missing' }
+  | { kind: 'unknown'; why: 'lost' | 'answer' };
+
+// The form sent, the answer read; never thrown. The request is not aborted by anything: an
+// aborted money POST is one nobody knows the outcome of.
+async function sendMoney<T>(url: string, body: URLSearchParams, statuses: number[]) {
+  let response: Response;
+  try {
+    response = await fetch(url, { method: 'POST', body, headers: { Accept: 'application/json' } });
+  } catch {
+    return { kind: 'unknown', why: 'lost' } as Answered<T>;
+  }
+  if (response.status === 401) return { kind: 'session' } as Answered<T>;
+  if (response.status === 404) return { kind: 'missing' } as Answered<T>;
+  if (!statuses.includes(response.status)) return { kind: 'unknown', why: 'answer' } as Answered<T>;
+  let answer: T | null = null;
+  try {
+    answer = (await response.json()) as T;
+  } catch {
+    // The status alone is the server's word; what it means is the form's to say.
+  }
+  return { kind: 'answered', status: response.status, answer } as Answered<T>;
+}
+
+type Common = Exclude<Answered<never>, { kind: 'answered' }>;
 
 export type Sent =
   | { kind: 'written'; id: number | null }
   | { kind: 'refused'; errors: Partial<Record<ExpenseField, string>> }
   | { kind: 'stored'; refusal: string }
-  | { kind: 'session' }
-  | { kind: 'missing' }
-  | { kind: 'unknown'; why: 'lost' | 'answer' };
+  | Common;
 
-// The answer of the server, read; never thrown — every outcome is one of Sent. The request is not
-// aborted by anything: an aborted money POST is one nobody knows the outcome of.
+// «Записать трату»: 201 is the server's word that the record is written, whatever became of the
+// rest of the answer; a 400 not read is an outcome nobody knows.
 export async function sendExpense(pouchId: number, body: URLSearchParams): Promise<Sent> {
-  let response: Response;
-  try {
-    response = await fetch(`/saeckel/data/pouches/${pouchId}/expense`, {
-      method: 'POST',
-      body,
-      headers: { Accept: 'application/json' },
-    });
-  } catch {
-    return { kind: 'unknown', why: 'lost' };
+  const sent = await sendMoney<ExpenseAnswer>(
+    `/saeckel/data/pouches/${pouchId}/expense`,
+    body,
+    [201, 400],
+  );
+  if (sent.kind !== 'answered') return sent;
+  const { status, answer } = sent;
+  if (status === 201)
+    return { kind: 'written', id: answer !== null && 'id' in answer ? answer.id : null };
+  if (answer !== null && 'errors' in answer) return { kind: 'refused', errors: answer.errors };
+  if (answer !== null && 'refusal' in answer) return { kind: 'stored', refusal: answer.refusal };
+  return { kind: 'unknown', why: 'answer' };
+}
+
+export type Saved =
+  | { kind: 'saved'; back: string }
+  | { kind: 'refused'; errors: Partial<Record<RecordField, string>> }
+  | { kind: 'stored'; record: RecordData }
+  | Common;
+
+// «Сохранить» of a record (M14.5, the exercise): 200 — saved; 400 — the errors, or the record to
+// read now.
+export async function sendRecord(id: number, body: URLSearchParams): Promise<Saved> {
+  const sent = await sendMoney<RecordAnswer>(`/saeckel/data/operations/${id}`, body, [200, 400]);
+  if (sent.kind !== 'answered') return sent;
+  const { status, answer } = sent;
+  if (status === 200) {
+    return {
+      kind: 'saved',
+      back: answer !== null && 'back' in answer ? answer.back : '/saeckel/history',
+    };
   }
-  if (response.status === 401) return { kind: 'session' };
-  if (response.status === 404) return { kind: 'missing' };
-  if (response.status !== 201 && response.status !== 400) return { kind: 'unknown', why: 'answer' };
-  let answer: ExpenseAnswer;
-  try {
-    answer = (await response.json()) as ExpenseAnswer;
-  } catch {
-    // 201 is the server's word that the record is written, whatever became of the rest.
-    return response.status === 201
-      ? { kind: 'written', id: null }
-      : { kind: 'unknown', why: 'lost' };
-  }
-  if (response.status === 201 && 'id' in answer) return { kind: 'written', id: answer.id };
-  if (response.status === 400 && 'errors' in answer) {
-    return { kind: 'refused', errors: answer.errors };
-  }
-  if (response.status === 400 && 'refusal' in answer) {
-    return { kind: 'stored', refusal: answer.refusal };
-  }
+  if (answer !== null && 'errors' in answer) return { kind: 'refused', errors: answer.errors };
+  if (answer !== null && 'record' in answer) return { kind: 'stored', record: answer.record };
   return { kind: 'unknown', why: 'answer' };
 }
 
 // What the person is told outside the fields of the form: `from` — the entry of the history the
 // form was sent from; the note is drawn by that form while it is shown, above the view otherwise.
-export type NoteKind = 'offline' | 'lost' | 'answer' | 'stale';
+export type NoteKind = 'offline' | 'lost' | 'answer' | 'stale' | 'saved';
 export type Note = { kind: NoteKind; from: string } | { refusal: string; from: string };
 
 let note: Note | null = null;

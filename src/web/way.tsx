@@ -82,12 +82,11 @@ export function useShownLocation(): Location {
       return;
     }
     const away = leave(type);
-    // M14.5: the way to the record just written (ExpenseForm): it comes with the coins and the pen
-    // of an expense; if its view does not come, the record is written all the same — said so,
-    // the page left as it is. Only forwards: Back to it again is no new record.
-    const written =
-      type === NavigationType.Push &&
-      (location.state as { written?: unknown } | null)?.written !== undefined;
+    // M14.5: the way to the record just written (ExpenseForm) or saved (RecordForm): an expense
+    // comes with the coins and the pen; if the view does not come, the record is written all the
+    // same — said so, the page left as it is. Only forwards: Back to it again is no new record.
+    const act = (location.state as { written?: unknown } | null)?.written;
+    const written = type === NavigationType.Push && (act === 'expense' || act === 'record');
     // `left`: another move came first (a link, Back); `done`: this view is in place.
     let left = false;
     let done = false;
@@ -101,7 +100,7 @@ export function useShownLocation(): Location {
         if (left) return;
         done = true;
         places.set(shown.location.key, window.scrollY);
-        setShown({ location, fx: written ? 'expense' : away.fx });
+        setShown({ location, fx: written && act === 'expense' ? 'expense' : away.fx });
       },
       (error: unknown) => {
         if (left || isCancelledError(error)) return;
@@ -109,7 +108,7 @@ export function useShownLocation(): Location {
           void queryClient.cancelQueries();
           queryClient.clear();
         } else if (written && !(error instanceof Outdated)) {
-          return say('stale', location.key);
+          return say(act === 'expense' ? 'stale' : 'saved', location.key);
         }
         loadByBrowser(location);
       },

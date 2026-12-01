@@ -63,6 +63,12 @@ export function viewQuery(pathname: string, search: string): ViewQuery | null {
     const url = `/saeckel/data/pouches/${pouch[1]}`;
     return { key: ['pouch', pouch[1]], url, module: 'saeckel' };
   }
+  // M14.5, the exercise: a record of Летопись, with the place it was opened from.
+  const record = /^\/saeckel\/operations\/(\d+)$/.exec(pathname);
+  if (record) {
+    const url = `/saeckel/data/operations/${record[1]}${search}`;
+    return { key: ['record', record[1], search], url, module: 'saeckel' };
+  }
   if (pathname === '/saeckel/history') {
     const url = `/saeckel/data/history${search}`;
     return { key: ['history', search], url, module: 'saeckel' };

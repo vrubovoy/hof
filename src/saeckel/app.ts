@@ -22,6 +22,8 @@ import {
   type ColumnData,
   type ExpenseAnswer,
   type HistoryData,
+  type RecordAnswer,
+  type RecordData,
   type MovementData,
   type PouchData,
   type PouchesData,
@@ -2330,17 +2332,8 @@ export function createSaeckelApp(
     const userId = c.get('user').id;
     const operation = await findOperation(c.req.param('id'), userId);
     if (operation === null) return c.notFound();
-    const place = await historyPlace(c.req.query('page'), c.req.query('pouch'), userId);
-    if (inStoreroom(operation)) return c.html(operationPage(operation, money, place));
-    const form: PouchesForm = {
-      amount: amountForField(operation.cents),
-      date: dateForField(operation.date),
-      note: operation.note,
-      from: operation.fromPouchId === null ? '' : String(operation.fromPouchId),
-      to: operation.toPouchId === null ? '' : String(operation.toPouchId),
-      errors: {},
-    };
-    return c.html(operationEditPage(operation, await namedPouches(userId), form, money, place));
+    const data = await recordView(operation, userId, c.req.query('page'), c.req.query('pouch'));
+    return c.html(shellPage('Säckel — запись', data));
   });
 
   // A record changed (§4.1, §4.8): its amount, date, note and pouches; never its kind, user or
@@ -2353,13 +2346,19 @@ export function createSaeckelApp(
   // for the other in a circle. An archiving of an old or a new pouch takes the same lock as
   // here: it either waits and then sees the record as changed, or goes first and this is
   // refused. Two tabs: the second waits for the row and writes over — the last one wins.
-  saeckel.post('/saeckel/operations/:id', signedIn, async (c) => {
-    const userId = c.get('user').id;
-    const found = await findOperation(c.req.param('id'), userId);
-    if (found === null) return c.notFound();
-    const body = await c.req.parseBody();
+  // Prototype B of M14 (M14.5): the one change of a record, for the page form and for the JSON
+  // of the view. The place in Летопись the form carries, and the outcome: saved, the record
+  // gone, a pouch of it in the storeroom, or the form refused with its errors.
+  async function changeRecord(
+    found: Operation,
+    userId: number,
+    body: Record<string, unknown>,
+  ): Promise<{
+    place: HistoryPlace | null;
+    outcome: 'saved' | 'missing' | 'stored' | PouchesForm;
+  }> {
     const place = await historyPlace(body.page, body.pouch, userId);
-    if (inStoreroom(found)) return c.html(operationPage(found, money, place), 400);
+    if (inStoreroom(found)) return { place, outcome: 'stored' as const };
 
     const parsed = parseEntry(body, today(settings.timeZone, new Date()));
     const fields = POUCH_FIELDS[found.kind];
@@ -2376,10 +2375,8 @@ export function createSaeckelApp(
     };
     const from = fields.includes('from') ? parsePouchField(form, 'from') : null;
     const to = fields.includes('to') ? parsePouchField(form, 'to') : null;
-    const refuse = async () =>
-      c.html(operationEditPage(found, await namedPouches(userId), form, money, place), 400);
     const entry = parsed.entry;
-    if (entry === null || Object.keys(form.errors).length > 0) return refuse();
+    if (entry === null || Object.keys(form.errors).length > 0) return { place, outcome: form };
 
     // Why the record under its lock is not changed: gone, of a pouch in the storeroom now, or a
     // list of the form refused.
@@ -2442,17 +2439,140 @@ export function createSaeckelApp(
       client.release();
     }
 
-    if (refusal === 'missing') return c.notFound();
-    if (refusal === 'stored') {
+    if (refusal === 'missing') return { place, outcome: 'missing' };
+    if (refusal === 'stored') return { place, outcome: 'stored' };
+    if (refusal !== null) {
+      form.errors[refusal.field] = refusal.text;
+      return { place, outcome: form };
+    }
+    return { place, outcome: 'saved' };
+  }
+
+  saeckel.post('/saeckel/operations/:id', signedIn, async (c) => {
+    const userId = c.get('user').id;
+    const found = await findOperation(c.req.param('id'), userId);
+    if (found === null) return c.notFound();
+    const { place, outcome } = await changeRecord(found, userId, await c.req.parseBody());
+    if (outcome === 'missing') return c.notFound();
+    if (outcome === 'stored') {
       const now = await findOperation(String(found.id), userId);
       return now === null ? c.notFound() : c.html(operationPage(now, money, place), 400);
     }
-    if (refusal !== null) {
-      form.errors[refusal.field] = refusal.text;
-      return refuse();
+    if (outcome !== 'saved') {
+      return c.html(
+        operationEditPage(found, await namedPouches(userId), outcome, money, place),
+        400,
+      );
     }
     // M13.9: to the record just saved on its page of «Летопись».
     return c.redirect(`${historyReturn(place)}#op-${found.id}`, 303);
+  });
+
+  // Prototype B of M14 (M14.5, the exercise): a record as the view of Летопись draws it — the
+  // values of the form of its page, or, with a pouch of it in the storeroom, the lines to read.
+  const recordData = (
+    operation: Operation,
+    pouches: { id: number; name: string }[],
+    form: PouchesForm | null,
+    place: HistoryPlace | null,
+  ): RecordData => {
+    const todayDate = today(settings.timeZone, new Date());
+    const stored = [
+      [operation.fromArchived, operation.fromPouchId, operation.fromName],
+      [operation.toArchived, operation.toPouchId, operation.toName],
+    ] as const;
+    const lines = [
+      { term: 'Сумма', value: money.format(operation.cents), kind: 'line line-sum' },
+      { term: 'Дата', value: dateForField(operation.date), kind: 'line' },
+      ...(operation.fromName === null
+        ? []
+        : [{ term: 'Из мешка', value: operation.fromName, kind: 'line' }]),
+      ...(operation.toName === null
+        ? []
+        : [{ term: 'В мешок', value: operation.toName, kind: 'line' }]),
+      ...(operation.note === ''
+        ? []
+        : [{ term: 'Заметка', value: operation.note, kind: 'line line-note' }]),
+    ];
+    return {
+      pictures: PICTURES,
+      id: operation.id,
+      heading: `${KIND_LABELS[operation.kind]} · ${dateForField(operation.date)}`,
+      back: `${historyReturn(place)}#op-${operation.id}`,
+      place:
+        place === null || atStart(place)
+          ? null
+          : { page: String(place.page), pouch: place.pouch === null ? null : String(place.pouch) },
+      stored: stored.flatMap(([archived, id, name]) =>
+        archived && id !== null && name !== null ? [{ id, name }] : [],
+      ),
+      lines: form === null ? lines : [],
+      form:
+        form === null
+          ? null
+          : {
+              lists: POUCH_FIELDS[operation.kind].map((field) => ({
+                field,
+                label: field === 'from' ? 'Из мешка' : 'В мешок',
+              })),
+              pouches,
+              values: {
+                from: form.from,
+                to: form.to,
+                amount: form.amount,
+                date: form.date,
+                note: form.note,
+              },
+              errors: form.errors,
+              symbol: money.symbol,
+              today: todayDate,
+              earliest: EARLIEST,
+              latest: yearLater(todayDate),
+            },
+    };
+  };
+
+  // A record of this user as its view opens it: the form with its values, or to read.
+  async function recordView(
+    operation: Operation,
+    userId: number,
+    page: string | undefined,
+    pouch: string | undefined,
+  ): Promise<RecordData> {
+    const place = await historyPlace(page, pouch, userId);
+    if (inStoreroom(operation)) return recordData(operation, [], null, place);
+    const form: PouchesForm = {
+      amount: amountForField(operation.cents),
+      date: dateForField(operation.date),
+      note: operation.note,
+      from: operation.fromPouchId === null ? '' : String(operation.fromPouchId),
+      to: operation.toPouchId === null ? '' : String(operation.toPouchId),
+      errors: {},
+    };
+    return recordData(operation, await namedPouches(userId), form, place);
+  }
+
+  saeckel.get('/saeckel/data/operations/:id', signedInJson, async (c) => {
+    const userId = c.get('user').id;
+    const operation = await findOperation(c.req.param('id'), userId);
+    if (operation === null) return c.json({ error: 'not found' }, 404);
+    return c.json(await recordView(operation, userId, c.req.query('page'), c.req.query('pouch')));
+  });
+
+  // «Сохранить» of the view: the same form, the same change (changeRecord), JSON instead of a page.
+  saeckel.post('/saeckel/data/operations/:id', signedInJson, async (c) => {
+    const userId = c.get('user').id;
+    const found = await findOperation(c.req.param('id'), userId);
+    if (found === null) return c.json({ error: 'not found' }, 404);
+    const { place, outcome } = await changeRecord(found, userId, await c.req.parseBody());
+    if (outcome === 'missing') return c.json({ error: 'not found' }, 404);
+    if (outcome === 'stored') {
+      const now = await findOperation(String(found.id), userId);
+      if (now === null) return c.json({ error: 'not found' }, 404);
+      return c.json({ record: recordData(now, [], null, place) } satisfies RecordAnswer, 400);
+    }
+    if (outcome !== 'saved') return c.json({ errors: outcome.errors } satisfies RecordAnswer, 400);
+    return c.json({ back: `${historyReturn(place)}#op-${found.id}` } satisfies RecordAnswer);
   });
 
   // A record deleted (§4.1, §4.8): for real, no bin. The same order as a change: the record

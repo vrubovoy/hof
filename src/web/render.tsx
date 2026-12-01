@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { CourtView } from './court.tsx';
 import { viewQuery } from './queries.ts';
-import { HistoryView, PouchesView, PouchView } from './saeckel.tsx';
+import { HistoryView, PouchesView, PouchView, RecordView } from './saeckel.tsx';
 
 export function renderView(url: string, data: unknown): string {
   const address = new URL(url, 'http://hof.test');
@@ -23,6 +23,7 @@ export function renderView(url: string, data: unknown): string {
           <Route path="/saeckel/" element={<PouchesView />} />
           <Route path="/saeckel/pouches/:id" element={<PouchView />} />
           <Route path="/saeckel/history" element={<HistoryView />} />
+          <Route path="/saeckel/operations/:id" element={<RecordView />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,

@@ -11,7 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { CourtView } from './court.tsx';
 import { freshView, queryClient, viewQuery } from './queries.ts';
-import { HistoryView, LeftNote, PouchesView, PouchView } from './saeckel.tsx';
+import { HistoryView, LeftNote, PouchesView, PouchView, RecordView } from './saeckel.tsx';
 import { listenForPresses, useShownLocation } from './way.tsx';
 
 function embedded<T>(id: string): T {
@@ -43,6 +43,7 @@ function Views() {
         <Route path="/saeckel/" element={<PouchesView />} />
         <Route path="/saeckel/pouches/:id" element={<PouchView />} />
         <Route path="/saeckel/history" element={<HistoryView />} />
+        <Route path="/saeckel/operations/:id" element={<RecordView />} />
       </Routes>
     </>
   );

@@ -1,15 +1,17 @@
 // Prototype B of M14 (Issue #168): «Записать трату» of the React views — POST
 // /saeckel/data/pouches/:id/expense, the same form as the page sends, the same write
-// (writeExpense), JSON instead of a page. Database: hof_test as hof_saeckel; who is signed in
-// comes from the stand-in of test-helpers (anna is 1, boris is 2).
+// (writeExpense), JSON instead of a page — and, the exercise, a record of Летопись: GET and POST
+// /saeckel/data/operations/:id, the same change as the page (changeRecord). Database: hof_test as
+// hof_saeckel; who is signed in comes from the stand-in of test-helpers (anna is 1, boris is 2).
 
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, test, type TestContext } from 'node:test';
 import { migrate } from '../migrate.ts';
-import type { ExpenseAnswer, PouchData } from './data.ts';
+import type { ExpenseAnswer, PouchData, RecordAnswer, RecordData } from './data.ts';
 import { today } from './dates.ts';
 import {
+  addOperation,
   addPouch,
   app,
   appWithoutDatabase,
@@ -202,5 +204,124 @@ describe('Записать трату of the views (JSON)', () => {
       await drop();
     }
     assert.deepEqual(await operations(), []);
+  });
+});
+
+describe('a record of Летопись of the views (JSON)', () => {
+  const save = (id: number | string, fields: Record<string, string>, who = 'anna') =>
+    post(`/saeckel/data/operations/${id}`, fields, who);
+  const read = (path: string) => app.request(path, { headers: { 'x-test-user': 'anna' } });
+
+  test('read: its form as the page fills it, the place it was opened from, the way back', async () => {
+    const food = await addPouch(1, 'Продукты');
+    await addPouch(1, 'Квартира');
+    const id = await addOperation(1, 'expense', 124050, { from: food }, '2026-10-05', 'овощи');
+    const res = await read(`/saeckel/data/operations/${id}?page=2&pouch=${food}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    const data = (await res.json()) as RecordData;
+    assert.equal(data.heading, 'Трата · 05.10.2026');
+    assert.equal(data.back, `/saeckel/history?pouch=${food}&page=2#op-${id}`);
+    assert.deepEqual(data.place, { page: '2', pouch: String(food) });
+    assert.deepEqual(data.form?.lists, [{ field: 'from', label: 'Из мешка' }]);
+    assert.deepEqual(data.form?.values, {
+      from: String(food),
+      to: '',
+      amount: '1\u00a0240,50',
+      date: '05.10.2026',
+      note: 'овощи',
+    });
+    assert.deepEqual(
+      data.form?.pouches.map((pouch) => pouch.name),
+      ['Продукты', 'Квартира'],
+    );
+  });
+
+  test('saved: 200 and the way back to its row; the record and the balances follow', async () => {
+    const food = await addPouch(1, 'Продукты');
+    const flat = await addPouch(1, 'Квартира');
+    const id = await addOperation(1, 'expense', 100, { from: food });
+    const res = await save(id, {
+      from: String(flat),
+      amount: '2,50',
+      date: '06.10.2026',
+      note: 'свет',
+      page: '2',
+    });
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), {
+      back: `/saeckel/history?page=2#op-${id}`,
+    });
+    const [record] = await operations();
+    assert.deepEqual(
+      [record!.from_pouch_id, record!.amount, record!.date, record!.note, record!.kind],
+      [flat, '250', '2026-10-06', 'свет', 'expense'],
+    );
+    assert.equal((await pouchData(food)).pane.balance, '0,00\u00a0₽');
+    assert.equal((await pouchData(flat)).pane.balance, '−2,50\u00a0₽');
+  });
+
+  test('refused: 400, the errors of the fields and lists, nothing changed', async () => {
+    const food = await addPouch(1, 'Продукты');
+    const his = await addPouch(2, 'Чужой');
+    const id = await addOperation(1, 'expense', 100, { from: food }, '2026-10-05', 'было');
+    const res = await save(id, { from: String(his), amount: 'x', date: '', note: '' });
+    assert.equal(res.status, 400);
+    const answer = (await res.json()) as RecordAnswer;
+    assert.ok('errors' in answer);
+    assert.deepEqual(Object.keys(answer.errors).sort(), ['amount']);
+    const missing = await save(id, { from: String(his), amount: '1', date: '', note: '' });
+    assert.equal(missing.status, 400);
+    assert.deepEqual(await missing.json(), { errors: { from: 'Мешок не найден.' } });
+    assert.deepEqual(
+      (await operations()).map((row) => [row.amount, row.note]),
+      [['100', 'было']],
+    );
+  });
+
+  test('a pouch of it in the storeroom: 400 and the record to read, nothing changed', async () => {
+    const old = await addPouch(1, 'Старый');
+    const id = await addOperation(1, 'expense', 100, { from: old }, '2026-10-05', 'было');
+    await pool.query('UPDATE pouches SET is_archived = true');
+    const res = await save(id, { from: String(old), amount: '5', date: '', note: '' });
+    assert.equal(res.status, 400);
+    const answer = (await res.json()) as RecordAnswer;
+    assert.ok('record' in answer);
+    assert.equal(answer.record.form, null);
+    assert.deepEqual(answer.record.stored, [{ id: old, name: 'Старый' }]);
+    assert.equal((await operations())[0]!.amount, '100');
+  });
+
+  test('somebody else’s, a missing one and a wrong id: the same 404, read or saved', async () => {
+    const his = await addPouch(2, 'Чужой');
+    const hisRecord = await addOperation(2, 'expense', 100, { from: his });
+    for (const id of [String(hisRecord), '99', 'abc']) {
+      assert.equal((await read(`/saeckel/data/operations/${id}`)).status, 404, id);
+      assert.equal((await save(id, { amount: '1' })).status, 404, id);
+    }
+    assert.equal((await operations())[0]!.amount, '100');
+  });
+
+  test('a hostile note is saved and read back exactly', async () => {
+    const food = await addPouch(1, 'Продукты');
+    const id = await addOperation(1, 'expense', 100, { from: food });
+    const note = '</script><!-- "a" & \'b\'';
+    const res = await save(id, { from: String(food), amount: '1', date: '', note });
+    assert.equal(res.status, 200);
+    const data = (await (await read(`/saeckel/data/operations/${id}`)).json()) as RecordData;
+    assert.equal(data.form?.values.note, note);
+  });
+
+  test('without a session: 401, nothing changed', async () => {
+    const food = await addPouch(1, 'Продукты');
+    const id = await addOperation(1, 'expense', 100, { from: food });
+    const res = await post(
+      `/saeckel/data/operations/${id}`,
+      { amount: '5' },
+      undefined,
+      appWithoutDatabase,
+    );
+    assert.equal(res.status, 401);
+    assert.equal((await operations())[0]!.amount, '100');
   });
 });

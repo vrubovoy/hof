@@ -4,7 +4,7 @@
 // browser's: they post as before and the page of the server comes.
 
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useRef, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   ended,
@@ -14,15 +14,18 @@ import {
   say,
   sayRefusal,
   sendExpense,
+  sendRecord,
   useNote,
   type Note,
 } from './expense.ts';
 import { Link, useView } from './links.tsx';
-import { queryClient } from './queries.ts';
+import { queryClient, viewQuery } from './queries.ts';
 import type {
   ColumnData,
-  ExpenseField,
   ExpenseFormData,
+  RecordData,
+  RecordField,
+  RecordFormData,
   HistoryData,
   PouchData,
   PouchesData,
@@ -428,14 +431,14 @@ function HistoryTable({ data }: { data: HistoryData }) {
                 <td className="h-note">{row.note}</td>
                 <td className={row.expense ? 'h-sum neg' : 'h-sum'}>{row.sum}</td>
                 <td className="h-go">
-                  <a
+                  <Link
                     className="link-plain"
-                    href={row.href}
+                    to={row.href}
                     aria-label="Открыть запись"
                     aria-describedby={`op-${row.id}`}
                   >
                     ›
-                  </a>
+                  </Link>
                 </td>
               </tr>
             ))}
@@ -535,11 +538,130 @@ function EmptyHistory({ pictures }: { pictures: Pictures }) {
   );
 }
 
-// «Записать трату» of a pouch (expenseForm and entryFields of M13): sent by useMutation to the JSON
-// of the expense (expense.ts), once. A refusal draws the errors of the fields as the page of M13
-// did, what was typed stays, the first field refused gets the focus; the record written leads to
-// its pouch with it marked (?fresh), which comes with the coins (way.tsx, fx.js).
-const FIELDS: readonly ExpenseField[] = ['amount', 'date', 'note'];
+// The parts of a money form of a view (expense.ts): the form as the page form sends it, the shut
+// form, and a refusal drawn — the first field refused gets the focus and the browser scrolls to it
+// (M13.9: autofocus of the page); it is a view of the measurement of M14 drawn without a new
+// document.
+function formBody(form: HTMLFormElement): URLSearchParams {
+  const body = new URLSearchParams();
+  // The forms have text fields and lists only: every value is a string.
+  for (const [name, value] of new FormData(form)) {
+    if (typeof value === 'string') body.append(name, value);
+  }
+  return body;
+}
+
+function useShut(): boolean {
+  const note = useNote();
+  return note !== null && 'kind' in note && note.kind !== 'offline' && note.from === entryNow();
+}
+
+function useRefusal(
+  own: RefObject<HTMLFormElement | null>,
+  errors: Partial<Record<RecordField, string>> | null,
+) {
+  useEffect(() => {
+    if (errors === null) return;
+    const first = RECORD_FIELDS.find((field) => errors[field] !== undefined);
+    if (first !== undefined) own.current?.querySelector<HTMLElement>(`#${first}`)?.focus();
+    performance.mark('hof:view');
+    performance.clearMarks('hof:view');
+  }, [own, errors]);
+}
+
+// The session is over, or the pouch or the record is not this person's: the browser loads the
+// page, the server leads to the sign-in or says that there is no such thing.
+function loadAgain() {
+  void queryClient.cancelQueries();
+  queryClient.clear();
+  window.location.reload();
+}
+
+// A field of a form: drawn red with its error under it, as the page of M13 drew it.
+function fieldParts(name: RecordField, errors: Partial<Record<RecordField, string>> | null) {
+  const error = errors?.[name];
+  return error === undefined
+    ? { className: `field field-${name}`, input: {}, error: null }
+    : {
+        className: `field field-${name} err`,
+        input: { 'aria-invalid': true, 'aria-describedby': `${name}-error` },
+        error: (
+          <p id={`${name}-error`} className="err-text">
+            {error}
+          </p>
+        ),
+      };
+}
+
+// «Сумма», «Дата», «Заметка» (entryFields of M13), what they start with given.
+function EntryFields({
+  form,
+  values,
+  errors,
+}: {
+  form: Pick<ExpenseFormData, 'symbol' | 'today' | 'earliest' | 'latest'>;
+  values: { amount: string; date: string; note: string };
+  errors: Partial<Record<RecordField, string>> | null;
+}) {
+  const amount = fieldParts('amount', errors);
+  const date = fieldParts('date', errors);
+  const note = fieldParts('note', errors);
+  return (
+    <>
+      <div className={amount.className}>
+        <label htmlFor="amount">Сумма, {form.symbol}</label>
+        <input
+          id="amount"
+          className="input big"
+          name="amount"
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          required
+          defaultValue={values.amount}
+          {...amount.input}
+        />
+        {amount.error}
+      </div>
+      <div className={date.className}>
+        <label htmlFor="date">Дата</label>
+        {/* The box of the calendar of calendar.js, which adds its button into it. */}
+        <span className="date-box">
+          <input
+            id="date"
+            className="input"
+            name="date"
+            type="text"
+            data-today={form.today}
+            data-earliest={form.earliest}
+            data-latest={form.latest}
+            defaultValue={values.date}
+            {...date.input}
+          />
+        </span>
+        {date.error}
+      </div>
+      <div className={note.className}>
+        <label htmlFor="note">Заметка</label>
+        <input
+          id="note"
+          className="input"
+          name="note"
+          type="text"
+          defaultValue={values.note}
+          {...note.input}
+        />
+        {note.error}
+      </div>
+    </>
+  );
+}
+
+// «Записать трату» of a pouch (expenseForm of M13): sent by useMutation to the JSON of the expense
+// (expense.ts), once. A refusal draws the errors of the fields as the page of M13 did, what was
+// typed stays; the record written leads to its pouch with it marked (?fresh), which comes with the
+// coins (way.tsx, fx.js).
+const RECORD_FIELDS: readonly RecordField[] = ['from', 'to', 'amount', 'date', 'note'];
 function ExpenseForm({
   pouchId,
   form,
@@ -551,7 +673,7 @@ function ExpenseForm({
 }) {
   const navigate = useNavigate();
   const own = useRef<HTMLFormElement>(null);
-  const note = useNote();
+  const shut = useShut();
   const mutation = useMutation({
     mutationFn: ({ body }: { body: URLSearchParams; from: string }) => sendExpense(pouchId, body),
     // Here, not at mutate: the outcome is acted on also when the person has gone elsewhere.
@@ -562,63 +684,24 @@ function ExpenseForm({
         moneyWritten(here);
         if (!here) return;
         const to = `/saeckel/pouches/${pouchId}${sent.id === null ? '' : `?fresh=${sent.id}`}`;
-        return navigate(to, { state: { written: sent.id ?? true } });
+        return navigate(to, { state: { written: 'expense' } });
       }
       if (sent.kind === 'stored') {
         // The pouch went into the storeroom: nothing written; its view, asked again, has no form.
         sayRefusal(sent.refusal, from);
         return void queryClient.invalidateQueries({ queryKey: ['pouch', String(pouchId)] });
       }
-      if (sent.kind === 'session' || sent.kind === 'missing') {
-        // The session is over, or the pouch is not this person's: the browser loads the page,
-        // the server leads to the sign-in or says that there is no such pouch.
-        void queryClient.cancelQueries();
-        queryClient.clear();
-        return window.location.reload();
-      }
+      if (sent.kind === 'session' || sent.kind === 'missing') return loadAgain();
       if (sent.kind === 'unknown') say(sent.why, from);
     },
   });
   const errors = mutation.data?.kind === 'refused' ? mutation.data.errors : null;
-
-  // A refusal drawn: the first field refused gets the focus, and the browser scrolls to it (M13.9:
-  // autofocus of the page). It is a view of the measurement of M14 drawn without a new document.
-  useEffect(() => {
-    if (errors === null) return;
-    const first = FIELDS.find((field) => errors[field] !== undefined);
-    if (first !== undefined) own.current?.querySelector<HTMLInputElement>(`#${first}`)?.focus();
-    performance.mark('hof:view');
-    performance.clearMarks('hof:view');
-  }, [errors]);
+  useRefusal(own, errors);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!mayGo()) return;
-    const body = new URLSearchParams();
-    // The form has text fields only: every value is a string.
-    for (const [name, value] of new FormData(event.currentTarget)) {
-      if (typeof value === 'string') body.append(name, value);
-    }
-    mutation.mutate({ body, from: entryNow() });
+    if (mayGo()) mutation.mutate({ body: formBody(event.currentTarget), from: entryNow() });
   };
-
-  const shut =
-    note !== null && 'kind' in note && note.kind !== 'offline' && note.from === entryNow();
-  const field = (name: ExpenseField) =>
-    errors?.[name] === undefined
-      ? { className: `field field-${name}`, input: {}, error: null }
-      : {
-          className: `field field-${name} err`,
-          input: { 'aria-invalid': true, 'aria-describedby': `${name}-error` },
-          error: (
-            <p id={`${name}-error`} className="err-text">
-              {errors[name]}
-            </p>
-          ),
-        };
-  const amount = field('amount');
-  const date = field('date');
-  const noteField = field('note');
   return (
     <form
       ref={own}
@@ -630,56 +713,170 @@ function ExpenseForm({
     >
       <Heading className="title t-3 visually-hidden-phone">Записать трату</Heading>
       <div className="expense-row">
-        <div className={amount.className}>
-          <label htmlFor="amount">Сумма, {form.symbol}</label>
-          <input
-            id="amount"
-            className="input big"
-            name="amount"
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            required
-            defaultValue=""
-            {...amount.input}
-          />
-          {amount.error}
-        </div>
-        <div className={date.className}>
-          <label htmlFor="date">Дата</label>
-          {/* The box of the calendar of calendar.js, which adds its button into it. */}
-          <span className="date-box">
-            <input
-              id="date"
-              className="input"
-              name="date"
-              type="text"
-              data-today={form.today}
-              data-earliest={form.earliest}
-              data-latest={form.latest}
-              defaultValue={form.date}
-              {...date.input}
-            />
-          </span>
-          {date.error}
-        </div>
-        <div className={noteField.className}>
-          <label htmlFor="note">Заметка</label>
-          <input
-            id="note"
-            className="input"
-            name="note"
-            type="text"
-            defaultValue=""
-            {...noteField.input}
-          />
-          {noteField.error}
-        </div>
+        <EntryFields
+          form={form}
+          values={{ amount: '', date: form.date, note: '' }}
+          errors={errors}
+        />
         <button type="submit" className="btn btn-ochre" disabled={shut}>
           Записать трату
         </button>
       </div>
     </form>
+  );
+}
+
+// M14.5, the exercise: a record of Летопись (operationPage and operationEditPage of M13). To read
+// when a pouch of it is in the storeroom; otherwise its form, «Сохранить» sent by the view
+// (expense.ts) and «Удалить» by the browser, as in M13. Saved, it leads back to its row in
+// Летопись.
+export function RecordView() {
+  const { id = '' } = useParams();
+  const [params] = useSearchParams();
+  const location = useLocation();
+  const search = params.size === 0 ? '' : `?${params.toString()}`;
+  const data = useView<RecordData>(`/saeckel/operations/${id}`, search);
+  return (
+    <ViewPlace title="Säckel — запись">
+      <Frame pictures={data.pictures} tab="history" back={{ href: data.back, text: 'Летопись' }}>
+        <div className="sk-form record">
+          <h1 className="title t-2">{data.heading}</h1>
+          {data.stored.map((pouch) => (
+            <p key={pouch.id} className="note note-error">
+              Мешок «
+              <a className="link" href={`/saeckel/pouches/${pouch.id}`}>
+                {pouch.name}
+              </a>
+              » в Кладовой: запись с ним не исправляется и не удаляется. Сначала верните мешок.
+            </p>
+          ))}
+          {data.form === null ? (
+            <dl className="record-lines">
+              {data.lines.map((line) => (
+                <div key={line.term} className={line.kind}>
+                  <dt>{line.term}</dt>
+                  <dd>{line.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <RecordForm key={location.key} data={data} form={data.form} />
+          )}
+        </div>
+      </Frame>
+    </ViewPlace>
+  );
+}
+
+function RecordForm({ data, form }: { data: RecordData; form: RecordFormData }) {
+  const navigate = useNavigate();
+  const own = useRef<HTMLFormElement>(null);
+  const shut = useShut();
+  const mutation = useMutation({
+    mutationFn: ({ body }: { body: URLSearchParams; from: string }) => sendRecord(data.id, body),
+    onSuccess: (sent, { from }) => {
+      ended();
+      const here = entryNow() === from;
+      if (sent.kind === 'saved') {
+        moneyWritten(here);
+        return here ? navigate(sent.back, { state: { written: 'record' } }) : undefined;
+      }
+      if (sent.kind === 'stored') {
+        // A pouch of it went into the storeroom: nothing changed; the record now, to read.
+        const shown = viewQuery(window.location.pathname, window.location.search);
+        if (here && shown !== null) queryClient.setQueryData(shown.key, sent.record);
+        return;
+      }
+      if (sent.kind === 'session' || sent.kind === 'missing') return loadAgain();
+      if (sent.kind === 'unknown') say(sent.why, from);
+    },
+  });
+  const errors = mutation.data?.kind === 'refused' ? mutation.data.errors : null;
+  useRefusal(own, errors);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (mayGo()) mutation.mutate({ body: formBody(event.currentTarget), from: entryNow() });
+  };
+
+  const place =
+    data.place === null ? null : (
+      <>
+        <input type="hidden" name="page" defaultValue={data.place.page} />
+        {data.place.pouch !== null && (
+          <input type="hidden" name="pouch" defaultValue={data.place.pouch} />
+        )}
+      </>
+    );
+  // The lists of its pouches by its kind (pouchSelect of M13).
+  const lists = form.lists.map(({ field, label }) => {
+    const parts = fieldParts(field, errors);
+    return (
+      <div key={field} className={parts.className}>
+        <label htmlFor={field}>{label}</label>
+        <span className="select">
+          <select
+            id={field}
+            name={field}
+            className="input"
+            defaultValue={form.values[field]}
+            {...parts.input}
+          >
+            {form.pouches.map((pouch) => (
+              <option key={pouch.id} value={pouch.id}>
+                {pouch.name}
+              </option>
+            ))}
+          </select>
+        </span>
+        {parts.error}
+      </div>
+    );
+  });
+  const entry = <EntryFields form={form} values={form.values} errors={errors} />;
+  let body;
+  if (lists.length === 1) {
+    body = (
+      <div className="record-row">
+        {lists} {entry}
+      </div>
+    );
+  } else if (lists.length === 2) {
+    body = (
+      <>
+        <div className="pouch-pair">{lists}</div>
+        <div className="entry-row">{entry}</div>
+      </>
+    );
+  } else body = <div className="entry-row">{entry}</div>;
+  return (
+    <>
+      <PaneNote />
+      <form
+        ref={own}
+        id="record"
+        className="entry"
+        method="post"
+        action={`/saeckel/operations/${data.id}`}
+        onSubmit={submit}
+      >
+        {place} {body}
+        <p className="hint">Вид записи не меняется. Удаление попросит подтверждения.</p>
+      </form>
+      <div className="record-actions">
+        <button type="submit" form="record" className="btn btn-ochre" disabled={shut}>
+          Сохранить
+        </button>
+        <details className="delete">
+          <summary className="btn btn-danger">Удалить</summary>
+          <form method="post" action={`/saeckel/operations/${data.id}/delete`}>
+            {place}
+            <button type="submit" className="btn btn-danger">
+              Удалить запись
+            </button>
+          </form>
+        </details>
+      </div>
+    </>
   );
 }
 
@@ -707,7 +904,14 @@ function NoteText({ note }: { note: Note }) {
     );
   }
   let text: ReactNode;
-  if (note.kind === 'offline')
+  if (note.kind === 'saved') {
+    text = (
+      <>
+        Запись сохранена, но показать Летопись не удалось: нет связи с сервером. Когда связь
+        вернётся, откройте {again}.
+      </>
+    );
+  } else if (note.kind === 'offline')
     text = 'Нет связи — ничего не отправлено. Когда связь вернётся, нажмите ещё раз.';
   else if (note.kind === 'stale') {
     text = (
