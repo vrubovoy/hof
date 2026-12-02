@@ -1,0 +1,9235 @@
+{
+ "label": "B 28de173",
+ "scenario": "full",
+ "date": "2026-12-02T08:04:16.097Z",
+ "product": "Chrome/158.0.8127.89",
+ "flags": [
+  "--headless",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "--mute-audio",
+  "--hide-scrollbars",
+  "--autoplay-policy=no-user-gesture-required"
+ ],
+ "node": "v24.22.1",
+ "power": {
+  "start": "сеть 100 %",
+  "end": "сеть 100 %"
+ },
+ "build": [
+  "/static/fx-head.js?v=ea5858ea91e1",
+  "/static/fx.js?v=c08385487291",
+  "/static/hof.css?v=ba39726e8b2c",
+  "/static/img/hof-mark.svg?v=7c4d56e9aed5",
+  "/static/img/ink-blot-small.webp?v=401b2ef1e3d2",
+  "/static/img/ink-drip.webp?v=1549d14679d7",
+  "/static/img/ink-splatter-b.webp?v=2a0cb85ec275",
+  "/static/img/login-desktop-v2.webp?v=aaa908aebda6",
+  "2x.webp?v=578c38be99cf",
+  "2x.webp?v=a08dae9a59f1",
+  "3x.webp?v=1d595be56c1e"
+ ],
+ "fingerprint": "Казна0,00 ₽Разложить+ ДоходЕдапоследняя трата −474,76 ₽20 226,68 ₽Домпоследняя трата −511,89 ₽20 106,86 ₽Детипоследняя трата −548,02 ₽19 988,04 ₽Отпускпоследняя трата −185,15 ₽20 271,22 ₽+ Новый мешок",
+ "runs": 10,
+ "loads": [],
+ "chain": [],
+ "music": [
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 1,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 6.89501953125,
+     "toView": 404.89990234375,
+     "toSettled": 11969.699951171875,
+     "toLcp": 12012.89990234375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 76.7999999821186,
+      "total": 76.7999999821186
+     },
+     "input": 4.10009765625,
+     "shift": 0,
+     "requests": {
+      "total": 39,
+      "kb": 1075.4873046875,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 17.73291015625,
+     "toView": 1750,
+     "toSettled": 2473.89990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 16.829833984375,
+     "toView": 544.599853515625,
+     "toSettled": 1159.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 12.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 3.308837890625,
+     "toView": 193.39990234375,
+     "toSettled": 193.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 1.23876953125,
+     "toView": 405.199951171875,
+     "toSettled": 1671.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 7.400146484375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 9.48193359375,
+     "toView": 521.5,
+     "toSettled": 1137.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 19.164794921875,
+     "toView": 547.89990234375,
+     "toSettled": 1163.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 16,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 14.053955078125,
+     "toView": 223.800048828125,
+     "toSettled": 223.800048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 4.688720703125,
+     "toView": 245.199951171875,
+     "toSettled": 245.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 12.862060546875,
+     "toView": 542.10009765625,
+     "toSettled": 1155.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10,
+     "shift": 0,
+     "requests": {
+      "total": 4,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 7.677978515625,
+     "toView": 538.89990234375,
+     "toSettled": 1254,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6,
+     "shift": 0,
+     "requests": {
+      "total": 15,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.930908203125,
+     "toView": 2075.599853515625,
+     "toSettled": 4834.599853515625,
+     "toLcp": 4855.599853515625,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 180.5,
+      "total": 180.5
+     },
+     "input": 4.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 24,
+      "kb": 338.8740234375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 1,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 17.9521484375,
+     "toView": 149.800048828125,
+     "toSettled": 1718.400146484375,
+     "toLcp": 1793.800048828125,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 59.19999998807907,
+      "total": 59.19999998807907
+     },
+     "input": 13.5,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 15.197021484375,
+     "toView": 1743.2001953125,
+     "toSettled": 2474.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 1,
+      "max": 53.39999997615814,
+      "total": 53.39999997615814
+     },
+     "input": 10.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 12.677001953125,
+     "toView": 77.099853515625,
+     "toSettled": 77.099853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 2.046875,
+     "toView": 53.699951171875,
+     "toSettled": 53.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.10009765625,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.915771484375,
+     "toView": 124.800048828125,
+     "toSettled": 1372.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 6.94775390625,
+     "toView": 71.5,
+     "toSettled": 71.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.5,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 16.013916015625,
+     "toView": 548,
+     "toSettled": 1146.7001953125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 14.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 7.011962890625,
+     "toView": 71.89990234375,
+     "toSettled": 71.89990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.597900390625,
+     "toView": 93.199951171875,
+     "toSettled": 93.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 9.119873046875,
+     "toView": 523.800048828125,
+     "toSettled": 1137.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 3.76611328125,
+     "toView": 537,
+     "toSettled": 1252.400146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.699951171875,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 17,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.572998046875,
+     "toView": 1864.999755859375,
+     "toSettled": 2943.499755859375,
+     "toLcp": 1864.999755859375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 68.7999999821186,
+      "total": 68.7999999821186
+     },
+     "input": 13.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 808.1650390625,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 2,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 6.68212890625,
+     "toView": 405.000244140625,
+     "toSettled": 11965.80029296875,
+     "toLcp": 12009.000244140625,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 75.59999999403954,
+      "total": 75.59999999403954
+     },
+     "input": 3.60009765625,
+     "shift": 0,
+     "requests": {
+      "total": 38,
+      "kb": 1075.4873046875,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 13.907958984375,
+     "toView": 1746.800048828125,
+     "toSettled": 2470.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 12.283935546875,
+     "toView": 544.5,
+     "toSettled": 1139.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 8,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 3.3828125,
+     "toView": 191.5,
+     "toSettled": 191.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 7.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 1.021728515625,
+     "toView": 388.7998046875,
+     "toSettled": 1636.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 11.034912109375,
+     "toView": 524,
+     "toSettled": 1138.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 8.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 6.9189453125,
+     "toView": 536.7998046875,
+     "toSettled": 1135,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 19.76708984375,
+     "toView": 231.300048828125,
+     "toSettled": 231.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 14.7001953125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.055908203125,
+     "toView": 240.699951171875,
+     "toSettled": 240.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 18.18994140625,
+     "toView": 526.599853515625,
+     "toSettled": 1141.89990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 6.7939453125,
+     "toView": 538,
+     "toSettled": 1270,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5,
+     "shift": 0,
+     "requests": {
+      "total": 12,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 2.55029296875,
+     "toView": 2087,
+     "toSettled": 2795.39990234375,
+     "toLcp": 2087,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 183.09999999403954,
+      "total": 183.09999999403954
+     },
+     "input": 15.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 23,
+      "kb": 6.9599609375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 2,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 16.124755859375,
+     "toView": 149.5,
+     "toSettled": 1727.699951171875,
+     "toLcp": 1809.5,
+     "document": "new",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 13.10009765625,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 8.396728515625,
+     "toView": 1735.89990234375,
+     "toSettled": 2485.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 1,
+      "max": 55,
+      "total": 55
+     },
+     "input": 3.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 23.595947265625,
+     "toView": 87.5,
+     "toSettled": 87.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 21.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 2.10693359375,
+     "toView": 61.60009765625,
+     "toSettled": 61.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.90087890625,
+     "toView": 122.699951171875,
+     "toSettled": 1371.599853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 3.044921875,
+     "toView": 80.10009765625,
+     "toSettled": 80.10009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 17.56591796875,
+     "toView": 549,
+     "toSettled": 1131.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 15.7001953125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 22.882080078125,
+     "toView": 86,
+     "toSettled": 86,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 20.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 3.456787109375,
+     "toView": 75.099853515625,
+     "toSettled": 75.099853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 4.973876953125,
+     "toView": 521,
+     "toSettled": 1134.400146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.5,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 11.704833984375,
+     "toView": 526.60009765625,
+     "toSettled": 1309,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.400146484375,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 17,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.2900390625,
+     "toView": 1845.2998046875,
+     "toSettled": 2955.7998046875,
+     "toLcp": 1845.2998046875,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 63.5,
+      "total": 63.5
+     },
+     "input": 7.5,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 1371.7861328125,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 3,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 6.66796875,
+     "toView": 384.39990234375,
+     "toSettled": 6060.5,
+     "toLcp": 6104.39990234375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 75.69999998807907,
+      "total": 75.69999998807907
+     },
+     "input": 3.400146484375,
+     "shift": 0,
+     "requests": {
+      "total": 38,
+      "kb": 1110.0703125,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 15.250244140625,
+     "toView": 1747,
+     "toSettled": 2470.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.10009765625,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 21.365966796875,
+     "toView": 548.199951171875,
+     "toSettled": 1147.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 17.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 2.80712890625,
+     "toView": 204.900146484375,
+     "toSettled": 204.900146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.653076171875,
+     "toView": 376.300048828125,
+     "toSettled": 1625.10009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 24.39013671875,
+     "toView": 536.400146484375,
+     "toSettled": 1150.400146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 20.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 5.63623046875,
+     "toView": 545.60009765625,
+     "toSettled": 1142.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.60009765625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 18.399169921875,
+     "toView": 213.2001953125,
+     "toSettled": 213.2001953125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 12,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.112060546875,
+     "toView": 261,
+     "toSettled": 261,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 8.85693359375,
+     "toView": 534.599853515625,
+     "toSettled": 1132.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 5.89208984375,
+     "toView": 538.7001953125,
+     "toSettled": 1251.900146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.10009765625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.72509765625,
+     "toView": 2094.7001953125,
+     "toSettled": 2801.000244140625,
+     "toLcp": 2094.7001953125,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 197.09999999403954,
+      "total": 197.09999999403954
+     },
+     "input": 3.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 22,
+      "kb": 6.9599609375,
+      "repeated": 1,
+      "replaced": 1,
+      "canceled": 1,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 3,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 8.0458984375,
+     "toView": 126.499755859375,
+     "toSettled": 1705.399658203125,
+     "toLcp": 1798.499755859375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 67.89999997615814,
+      "total": 67.89999997615814
+     },
+     "input": 6,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 19.683837890625,
+     "toView": 1748.89990234375,
+     "toSettled": 2463.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 1,
+      "max": 50.5,
+      "total": 50.5
+     },
+     "input": 15.2998046875,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 17.622802734375,
+     "toView": 83.60009765625,
+     "toSettled": 83.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 16.599853515625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 1.69384765625,
+     "toView": 59,
+     "toSettled": 59,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.805908203125,
+     "toView": 126.10009765625,
+     "toSettled": 1374.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9.5,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 3.41796875,
+     "toView": 67.5,
+     "toSettled": 67.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.7001953125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 9.5908203125,
+     "toView": 540.900146484375,
+     "toSettled": 1139.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 7.5,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 7.26708984375,
+     "toView": 73.699951171875,
+     "toSettled": 73.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.749755859375,
+     "toView": 80,
+     "toSettled": 80,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 3.738037109375,
+     "toView": 522.400146484375,
+     "toSettled": 1118,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 6.33203125,
+     "toView": 521.300048828125,
+     "toSettled": 1285.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.5,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 17,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.4326171875,
+     "toView": 1857.2998046875,
+     "toSettled": 2954.999755859375,
+     "toLcp": 1857.2998046875,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 69.7000000178814,
+      "total": 69.7000000178814
+     },
+     "input": 6.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 1459.755859375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 4,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 6.73583984375,
+     "toView": 389.199951171875,
+     "toSettled": 6084.199951171875,
+     "toLcp": 6125.199951171875,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 74.7000000178814,
+      "total": 74.7000000178814
+     },
+     "input": 4.5,
+     "shift": 0,
+     "requests": {
+      "total": 38,
+      "kb": 1110.0703125,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 12.5478515625,
+     "toView": 1744.800048828125,
+     "toSettled": 2452,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 6.963134765625,
+     "toView": 536.900146484375,
+     "toSettled": 1119,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 3.5439453125,
+     "toView": 204.5,
+     "toSettled": 204.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.5,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 1.433837890625,
+     "toView": 371.10009765625,
+     "toSettled": 1619.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.2001953125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 6.73681640625,
+     "toView": 520.300048828125,
+     "toSettled": 1118.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.60009765625,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 8.135986328125,
+     "toView": 537.699951171875,
+     "toSettled": 1152.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.10009765625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 15.2119140625,
+     "toView": 226,
+     "toSettled": 226,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.535888671875,
+     "toView": 256,
+     "toSettled": 256,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 8.251953125,
+     "toView": 517.89990234375,
+     "toSettled": 1132.89990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 19.36669921875,
+     "toView": 548.699951171875,
+     "toSettled": 1246.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 16.5,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.524169921875,
+     "toView": 2099.5,
+     "toSettled": 2805.60009765625,
+     "toLcp": 2099.5,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 196.5,
+      "total": 196.5
+     },
+     "input": 8.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 23,
+      "kb": 6.9599609375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 4,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 7.656982421875,
+     "toView": 124.900146484375,
+     "toSettled": 1703.10009765625,
+     "toLcp": 1792.900146484375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 66.09999999403954,
+      "total": 66.09999999403954
+     },
+     "input": 4.5,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 11.458984375,
+     "toView": 1739.599853515625,
+     "toSettled": 2488.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 1,
+      "max": 54.89999997615814,
+      "total": 54.89999997615814
+     },
+     "input": 6.5,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 18.85009765625,
+     "toView": 82.699951171875,
+     "toSettled": 82.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 16,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 2.154052734375,
+     "toView": 52.800048828125,
+     "toSettled": 52.800048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.400146484375,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.950927734375,
+     "toView": 126.800048828125,
+     "toSettled": 1375.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 10.006103515625,
+     "toView": 75.10009765625,
+     "toSettled": 75.10009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 8.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 5.7109375,
+     "toView": 520.099853515625,
+     "toSettled": 1135.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 10.81103515625,
+     "toView": 75.39990234375,
+     "toSettled": 75.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 8.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 6.02490234375,
+     "toView": 76.2998046875,
+     "toSettled": 76.2998046875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 18.260009765625,
+     "toView": 534.900146484375,
+     "toSettled": 1147.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 15.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 17.937255859375,
+     "toView": 549.2001953125,
+     "toSettled": 1247.7001953125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 16.5,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.903076171875,
+     "toView": 1857.400146484375,
+     "toSettled": 2936.7001953125,
+     "toLcp": 1857.400146484375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 70.30000001192093,
+      "total": 70.30000001192093
+     },
+     "input": 5.599853515625,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 808.1650390625,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 5,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 6.615966796875,
+     "toView": 405,
+     "toSettled": 9700.10009765625,
+     "toLcp": 9741,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 73.7999999821186,
+      "total": 73.7999999821186
+     },
+     "input": 3.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 38,
+      "kb": 1090.5625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 12.053955078125,
+     "toView": 1752.5,
+     "toSettled": 2465.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 7.315673828125,
+     "toView": 545.099853515625,
+     "toSettled": 1124.7998046875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 3.22705078125,
+     "toView": 184.900146484375,
+     "toSettled": 184.900146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.900146484375,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 1.33984375,
+     "toView": 389.400146484375,
+     "toSettled": 1637.900146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 5.741943359375,
+     "toView": 525.5,
+     "toSettled": 1124.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 16.345947265625,
+     "toView": 546.199951171875,
+     "toSettled": 1161.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 14,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 20.77490234375,
+     "toView": 234,
+     "toSettled": 234,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 13.400146484375,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 4.68994140625,
+     "toView": 244.699951171875,
+     "toSettled": 244.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 19.455810546875,
+     "toView": 530.800048828125,
+     "toSettled": 1129.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 15.5,
+     "shift": 0,
+     "requests": {
+      "total": 4,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 6.033935546875,
+     "toView": 537.699951171875,
+     "toSettled": 1235.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.2001953125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.635986328125,
+     "toView": 2095.39990234375,
+     "toSettled": 2790.2998046875,
+     "toLcp": 2095.39990234375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 182.30000001192093,
+      "total": 182.30000001192093
+     },
+     "input": 9.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 23,
+      "kb": 6.9599609375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 5,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 20.1767578125,
+     "toView": 134.099853515625,
+     "toSettled": 1715.39990234375,
+     "toLcp": 1790.099853515625,
+     "document": "new",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 18.7998046875,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 20.0732421875,
+     "toView": 1782.60009765625,
+     "toSettled": 2495.10009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 1,
+      "max": 52.900000005960464,
+      "total": 52.900000005960464
+     },
+     "input": 14.7001953125,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 13.786865234375,
+     "toView": 78.800048828125,
+     "toSettled": 78.800048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.900146484375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 0.996826171875,
+     "toView": 57.199951171875,
+     "toSettled": 57.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 8.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.85400390625,
+     "toView": 119.800048828125,
+     "toSettled": 1385.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 12.93798828125,
+     "toView": 75.89990234375,
+     "toSettled": 75.89990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 3.990966796875,
+     "toView": 533.89990234375,
+     "toSettled": 1149.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.5,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 13.864990234375,
+     "toView": 76.89990234375,
+     "toSettled": 76.89990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.5,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.873046875,
+     "toView": 93.699951171875,
+     "toSettled": 93.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 13.612060546875,
+     "toView": 529.800048828125,
+     "toSettled": 1142.10009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 7.578125,
+     "toView": 523.300048828125,
+     "toSettled": 1238.10009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.7998046875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.645751953125,
+     "toView": 1851.599853515625,
+     "toSettled": 2945.499755859375,
+     "toLcp": 1851.599853515625,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 69.80000001192093,
+      "total": 69.80000001192093
+     },
+     "input": 15.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 2349.322265625,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 6,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 5.44482421875,
+     "toView": 388.099853515625,
+     "toSettled": 10851.499755859375,
+     "toLcp": 10892.099853515625,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 76.90000000596046,
+      "total": 76.90000000596046
+     },
+     "input": 2.900146484375,
+     "shift": 0,
+     "requests": {
+      "total": 38,
+      "kb": 1090.5625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 23.775146484375,
+     "toView": 1763.599853515625,
+     "toSettled": 2461,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 13.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 17.756103515625,
+     "toView": 547.60009765625,
+     "toSettled": 1160.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 14,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 3.22607421875,
+     "toView": 198.599853515625,
+     "toSettled": 198.599853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.904052734375,
+     "toView": 403.900146484375,
+     "toSettled": 1651.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.5,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 5.7080078125,
+     "toView": 528.199951171875,
+     "toSettled": 1124.599853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 7.85595703125,
+     "toView": 540.099853515625,
+     "toSettled": 1152.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 19.60205078125,
+     "toView": 229.60009765625,
+     "toSettled": 229.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 13.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 3.304931640625,
+     "toView": 258.300048828125,
+     "toSettled": 258.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 6.57177734375,
+     "toView": 520.39990234375,
+     "toSettled": 1133.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 11.6162109375,
+     "toView": 541.5,
+     "toSettled": 1257,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 15,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.10302734375,
+     "toView": 2066.900146484375,
+     "toSettled": 4978.900146484375,
+     "toLcp": 4998.900146484375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 174.09999999403954,
+      "total": 174.09999999403954
+     },
+     "input": 13.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 23,
+      "kb": 338.8740234375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 6,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 15.62890625,
+     "toView": 149.5,
+     "toSettled": 1711.5,
+     "toLcp": 1805.5,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 68.09999999403954,
+      "total": 68.09999999403954
+     },
+     "input": 13.300048828125,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 13.7119140625,
+     "toView": 1742.199951171875,
+     "toSettled": 2491.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.5,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 8.668212890625,
+     "toView": 73,
+     "toSettled": 73,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.2998046875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 1.52197265625,
+     "toView": 50.300048828125,
+     "toSettled": 50.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.900146484375,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.4931640625,
+     "toView": 112.10009765625,
+     "toSettled": 1361.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 12.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 12.727294921875,
+     "toView": 75.699951171875,
+     "toSettled": 75.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 10.594970703125,
+     "toView": 541.699951171875,
+     "toSettled": 1140.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 8.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 9.968017578125,
+     "toView": 71.39990234375,
+     "toSettled": 71.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.5,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 1.675048828125,
+     "toView": 75.300048828125,
+     "toSettled": 75.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 18.238037109375,
+     "toView": 535.300048828125,
+     "toSettled": 1131.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 15.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 7.156005859375,
+     "toView": 538.5,
+     "toSettled": 1253.800048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.89990234375,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 17,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.619140625,
+     "toView": 1862,
+     "toSettled": 2958.39990234375,
+     "toLcp": 1862,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 64.69999998807907,
+      "total": 64.69999998807907
+     },
+     "input": 11.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 2116.3955078125,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 7,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 6.5400390625,
+     "toView": 404.199951171875,
+     "toSettled": 11966.199951171875,
+     "toLcp": 12008.199951171875,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 73.19999998807907,
+      "total": 73.19999998807907
+     },
+     "input": 3.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 39,
+      "kb": 1075.4873046875,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 22.59716796875,
+     "toView": 1754.800048828125,
+     "toSettled": 2478.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 13.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 30,
+      "kb": 139.71484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 6.537841796875,
+     "toView": 536,
+     "toSettled": 1133.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.599853515625,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 3.311767578125,
+     "toView": 206.699951171875,
+     "toSettled": 206.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 1.23681640625,
+     "toView": 399.10009765625,
+     "toSettled": 1665,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.5,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 19.968017578125,
+     "toView": 532,
+     "toSettled": 1146.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 16.5,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 5.8291015625,
+     "toView": 534.60009765625,
+     "toSettled": 1131.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.60009765625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 20.7578125,
+     "toView": 231.599853515625,
+     "toSettled": 231.599853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 16.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 4.9072265625,
+     "toView": 253.900146484375,
+     "toSettled": 253.900146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 18.101806640625,
+     "toView": 546.300048828125,
+     "toSettled": 1143.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 16,
+     "shift": 0,
+     "requests": {
+      "total": 4,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 5.159912109375,
+     "toView": 534.199951171875,
+     "toSettled": 1265.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.5,
+     "shift": 0,
+     "requests": {
+      "total": 15,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.765869140625,
+     "toView": 2074.5,
+     "toSettled": 6384.444091796875,
+     "toLcp": 5006.5,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 181.39999997615814,
+      "total": 181.39999997615814
+     },
+     "input": 4.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 23,
+      "kb": 338.8740234375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 7,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 15.797119140625,
+     "toView": 149.699951171875,
+     "toSettled": 1715.39990234375,
+     "toLcp": 1785.699951171875,
+     "document": "new",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 13.39990234375,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 14.52587890625,
+     "toView": 1744.300048828125,
+     "toSettled": 2491.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 1,
+      "max": 52.29999998211861,
+      "total": 52.29999998211861
+     },
+     "input": 9.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 10.48779296875,
+     "toView": 74.89990234375,
+     "toSettled": 74.89990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 8.10009765625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 1.680908203125,
+     "toView": 60.39990234375,
+     "toSettled": 60.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.5,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.7998046875,
+     "toView": 119.89990234375,
+     "toSettled": 1385.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.400146484375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 10.3857421875,
+     "toView": 76.199951171875,
+     "toSettled": 76.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9.400146484375,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 8.93994140625,
+     "toView": 541.7001953125,
+     "toSettled": 1123.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 7.2998046875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 22.595703125,
+     "toView": 85.099853515625,
+     "toSettled": 85.099853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 19.7998046875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.826904296875,
+     "toView": 77.699951171875,
+     "toSettled": 77.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 19.015869140625,
+     "toView": 534.7001953125,
+     "toSettled": 1146.900146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 16.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 10.946044921875,
+     "toView": 543.10009765625,
+     "toSettled": 1258.400146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.10009765625,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 17,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.49072265625,
+     "toView": 1860.7998046875,
+     "toSettled": 2956.69970703125,
+     "toLcp": 1860.7998046875,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 66.69999998807907,
+      "total": 66.69999998807907
+     },
+     "input": 8.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 2116.3955078125,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 8,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 6.203125,
+     "toView": 391.800048828125,
+     "toSettled": 11983.199951171875,
+     "toLcp": 12023.800048828125,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 75.2999999821186,
+      "total": 75.2999999821186
+     },
+     "input": 3.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 38,
+      "kb": 1075.4873046875,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 20.241943359375,
+     "toView": 1754.599853515625,
+     "toSettled": 2477,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.60009765625,
+     "shift": 0,
+     "requests": {
+      "total": 27,
+      "kb": 7.4560546875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 15.39892578125,
+     "toView": 548,
+     "toSettled": 1143.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 12.400146484375,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 3.069091796875,
+     "toView": 202,
+     "toSettled": 202,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.10009765625,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 1.35009765625,
+     "toView": 376.800048828125,
+     "toSettled": 1639.10009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 7.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 17.026123046875,
+     "toView": 530.10009765625,
+     "toSettled": 1144.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 14,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 6.1337890625,
+     "toView": 552.800048828125,
+     "toSettled": 1150.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.599853515625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 8.0048828125,
+     "toView": 218.199951171875,
+     "toSettled": 218.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 3.50390625,
+     "toView": 255.7998046875,
+     "toSettled": 255.7998046875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 9.591064453125,
+     "toView": 524.39990234375,
+     "toSettled": 1137.800048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 4,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 4.986083984375,
+     "toView": 529.5,
+     "toSettled": 1243.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 12,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.779052734375,
+     "toView": 2090.699951171875,
+     "toSettled": 2803.39990234375,
+     "toLcp": 2090.699951171875,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 192.2000000178814,
+      "total": 192.2000000178814
+     },
+     "input": 6.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 23,
+      "kb": 6.9599609375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 8,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 12.013916015625,
+     "toView": 133.900146484375,
+     "toSettled": 1708.60009765625,
+     "toLcp": 1797.900146484375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 67,
+      "total": 67
+     },
+     "input": 9.5,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 20.5380859375,
+     "toView": 1748.300048828125,
+     "toSettled": 2479.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 1,
+      "max": 52.19999998807907,
+      "total": 52.19999998807907
+     },
+     "input": 16,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 16.0029296875,
+     "toView": 78.699951171875,
+     "toSettled": 78.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 13.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 1.479736328125,
+     "toView": 57.39990234375,
+     "toSettled": 57.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 5.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.9150390625,
+     "toView": 121.89990234375,
+     "toSettled": 1369.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 33.083984375,
+     "toView": 98.699951171875,
+     "toSettled": 98.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 32,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 12.651123046875,
+     "toView": 542.800048828125,
+     "toSettled": 1141.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 15.737060546875,
+     "toView": 80.5,
+     "toSettled": 80.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 14,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.80615234375,
+     "toView": 80.7001953125,
+     "toSettled": 80.7001953125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 5.165771484375,
+     "toView": 521.300048828125,
+     "toSettled": 1132.900146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.7001953125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 3.637939453125,
+     "toView": 518.2998046875,
+     "toSettled": 1232.599853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.4619140625,
+     "toView": 1847.699951171875,
+     "toSettled": 2962.599853515625,
+     "toLcp": 1847.699951171875,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 61.69999998807907,
+      "total": 61.69999998807907
+     },
+     "input": 16.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 1371.7861328125,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 9,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 7.419921875,
+     "toView": 405.89990234375,
+     "toSettled": 11985.2998046875,
+     "toLcp": 12025.89990234375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 74.40000000596046,
+      "total": 74.40000000596046
+     },
+     "input": 4.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 38,
+      "kb": 1075.4873046875,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 21.27587890625,
+     "toView": 1753.39990234375,
+     "toSettled": 2475.7998046875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 31,
+      "kb": 139.71484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 16.157958984375,
+     "toView": 544.400146484375,
+     "toSettled": 1159.400146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 3.18310546875,
+     "toView": 192.60009765625,
+     "toSettled": 192.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.599853515625,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 1.330078125,
+     "toView": 410.60009765625,
+     "toSettled": 1658.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.300048828125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 6.257080078125,
+     "toView": 533.199951171875,
+     "toSettled": 1130.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.5,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 17.641845703125,
+     "toView": 549,
+     "toSettled": 1162.7998046875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 14.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 8.4990234375,
+     "toView": 219.800048828125,
+     "toSettled": 219.800048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.2998046875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.316162109375,
+     "toView": 247.10009765625,
+     "toSettled": 247.10009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 14.63525390625,
+     "toView": 526.699951171875,
+     "toSettled": 1141.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9.599853515625,
+     "shift": 0,
+     "requests": {
+      "total": 4,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 11.760986328125,
+     "toView": 541.699951171875,
+     "toSettled": 1273.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 15,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 2.68896484375,
+     "toView": 2072.199951171875,
+     "toSettled": 6370.300048828125,
+     "toLcp": 5000.199951171875,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 182.2999999821186,
+      "total": 182.2999999821186
+     },
+     "input": 15.5,
+     "shift": 0,
+     "requests": {
+      "total": 23,
+      "kb": 338.8740234375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 9,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 16.705078125,
+     "toView": 150.5,
+     "toSettled": 1729.300048828125,
+     "toLcp": 1818.5,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 61,
+      "total": 61
+     },
+     "input": 14.199951171875,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 7.97216796875,
+     "toView": 1734.5,
+     "toSettled": 2467.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 1,
+      "max": 54.80000001192093,
+      "total": 54.80000001192093
+     },
+     "input": 2.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 10.02783203125,
+     "toView": 75.699951171875,
+     "toSettled": 75.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 8.599853515625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 2.338134765625,
+     "toView": 66.60009765625,
+     "toSettled": 66.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.400146484375,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.998046875,
+     "toView": 123.699951171875,
+     "toSettled": 1388.900146484375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 7.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 3.030029296875,
+     "toView": 80.099853515625,
+     "toSettled": 80.099853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 6.693115234375,
+     "toView": 520.800048828125,
+     "toSettled": 1135.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 11.632080078125,
+     "toView": 76.60009765625,
+     "toSettled": 76.60009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 9.89990234375,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 5.64794921875,
+     "toView": 78.5,
+     "toSettled": 78.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 14.57080078125,
+     "toView": 532.199951171875,
+     "toSettled": 1144.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 11.599853515625,
+     "shift": 0,
+     "requests": {
+      "total": 4,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 8.036865234375,
+     "toView": 539.89990234375,
+     "toSettled": 1255.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.199951171875,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 17,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.013916015625,
+     "toView": 1863.60009765625,
+     "toSettled": 2958.800048828125,
+     "toLcp": 1863.60009765625,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 71.2999999821186,
+      "total": 71.2999999821186
+     },
+     "input": 11.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 2349.322265625,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Телефон",
+   "anim": true,
+   "run": 10,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 8.410888671875,
+     "toView": 388.599853515625,
+     "toSettled": 6083.099853515625,
+     "toLcp": 6120.599853515625,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 74.09999999403954,
+      "total": 74.09999999403954
+     },
+     "input": 3.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 38,
+      "kb": 1110.0703125,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 17.2060546875,
+     "toView": 1749.400146484375,
+     "toSettled": 2472,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 8.900146484375,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 6.57080078125,
+     "toView": 533.7998046875,
+     "toSettled": 1132.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2.699951171875,
+     "shift": 0,
+     "requests": {
+      "total": 5,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 3.449951171875,
+     "toView": 192.39990234375,
+     "toSettled": 192.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.099853515625,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 1.31005859375,
+     "toView": 380.099853515625,
+     "toSettled": 1628.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 15,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 6.426025390625,
+     "toView": 529.2001953125,
+     "toSettled": 1126.5,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 5.947265625,
+     "toView": 532.5,
+     "toSettled": 1145.800048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.39990234375,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 18.210205078125,
+     "toView": 229.300048828125,
+     "toSettled": 229.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 12.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 4.3291015625,
+     "toView": 244.39990234375,
+     "toSettled": 244.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": []
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 20.302001953125,
+     "toView": 548.5,
+     "toSettled": 1161.599853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 14.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-small.webp",
+       "place": "blot-pouches-small",
+       "box": [
+        340,
+        800,
+        32,
+        33
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 5.919189453125,
+     "toView": 533.400146484375,
+     "toSettled": 1227.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 2,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.880126953125,
+     "toView": 2099.300048828125,
+     "toSettled": 5204.199951171875,
+     "toLcp": 2099.300048828125,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 196.59999999403954,
+      "total": 196.59999999403954
+     },
+     "input": 10.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 23,
+      "kb": 570.5810546875,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  },
+  {
+   "profile": "Компьютер",
+   "anim": true,
+   "run": 10,
+   "steps": [
+    {
+     "name": "Вход → Двор (документ)",
+     "toRequest": 20.55712890625,
+     "toView": 145.89990234375,
+     "toSettled": 1727.099853515625,
+     "toLcp": 1817.89990234375,
+     "document": "new",
+     "loaf": {
+      "count": 1,
+      "max": 66.30000001192093,
+      "total": 66.30000001192093
+     },
+     "input": 13.2998046875,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 45,
+      "kb": 2654.369140625,
+      "repeated": 1,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    },
+    {
+     "name": "Двор → Мешки",
+     "toRequest": 7.638916015625,
+     "toView": 1733.800048828125,
+     "toSettled": 2466.10009765625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 1,
+      "max": 56.10000002384186,
+      "total": 56.10000002384186
+     },
+     "input": 2.800048828125,
+     "shift": 0,
+     "requests": {
+      "total": 33,
+      "kb": 5.5791015625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → мешок",
+     "toRequest": 7.593994140625,
+     "toView": 73.300048828125,
+     "toSettled": 73.300048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 6.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 5.578125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата с ошибкой (400)",
+     "toRequest": 1.527099609375,
+     "toView": 58.800048828125,
+     "toSettled": 58.800048828125,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 7.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 3,
+      "kb": 19.7431640625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 0
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Трата (303)",
+     "toRequest": 0.826904296875,
+     "toView": 119.599853515625,
+     "toSettled": 1385.199951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 6.232421875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Мешок → Мешки",
+     "toRequest": 3.93994140625,
+     "toView": 70.599853515625,
+     "toSettled": 70.599853515625,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 3.199951171875,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Летопись",
+     "toRequest": 6.49609375,
+     "toView": 536.900146484375,
+     "toSettled": 1135.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 4.7001953125,
+     "shift": 0,
+     "requests": {
+      "total": 2,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись: следующие 50",
+     "toRequest": 14.241943359375,
+     "toView": 78.699951171875,
+     "toSettled": 78.699951171875,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 12,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 6.00390625,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Назад браузера",
+     "toRequest": 2.1640625,
+     "toView": 74.39990234375,
+     "toSettled": 74.39990234375,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": null,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 13.0146484375,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-history-medium",
+       "box": [
+        1289,
+        459,
+        85,
+        85
+       ]
+      },
+      {
+       "file": "ink-splatter-b.webp",
+       "place": "blot-history-splatter",
+       "box": [
+        1243,
+        783,
+        103,
+        97
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Летопись → Мешки",
+     "toRequest": 4.656982421875,
+     "toView": 520.199951171875,
+     "toSettled": 1133,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 1.599853515625,
+     "shift": 0,
+     "requests": {
+      "total": 1,
+      "kb": 5.576171875,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     },
+     "blots": [
+      {
+       "file": "ink-blot-medium.webp",
+       "place": "blot-pouches-medium",
+       "box": [
+        1339,
+        1201,
+        82,
+        82
+       ]
+      },
+      {
+       "file": "ink-splatter-a.webp",
+       "place": "blot-pouches-splatter",
+       "box": [
+        471,
+        1276,
+        63,
+        13
+       ]
+      },
+      {
+       "file": "ink-drip.webp",
+       "place": "blot-pouches-drip",
+       "box": [
+        1408,
+        450,
+        20,
+        36
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Мешки → Двор",
+     "toRequest": 11.26220703125,
+     "toView": 543.400146484375,
+     "toSettled": 1259,
+     "toLcp": null,
+     "document": "same",
+     "loaf": {
+      "count": 0,
+      "max": 0,
+      "total": 0
+     },
+     "input": 10.5,
+     "shift": 0.00132173353909465,
+     "requests": {
+      "total": 17,
+      "kb": 1.64453125,
+      "repeated": 0,
+      "replaced": 0,
+      "canceled": 0,
+      "failed": 0,
+      "posts": 0,
+      "notModified": 0,
+      "data": 1
+     },
+     "silence": {
+      "longest": 0,
+      "toLevel": null,
+      "starts": 0
+     }
+    },
+    {
+     "name": "Выход → Вход (документ)",
+     "toRequest": 1.486083984375,
+     "toView": 1850.7998046875,
+     "toSettled": 2947.999755859375,
+     "toLcp": 1850.7998046875,
+     "document": "new",
+     "loaf": {
+      "count": 2,
+      "max": 65.09999999403954,
+      "total": 115.89999997615814
+     },
+     "input": 18,
+     "shift": 0,
+     "requests": {
+      "total": 26,
+      "kb": 1459.755859375,
+      "repeated": 1,
+      "replaced": 2,
+      "canceled": 2,
+      "failed": 0,
+      "posts": 1,
+      "notModified": 0,
+      "data": 1
+     }
+    }
+   ]
+  }
+ ],
+ "memory": [
+  {
+   "cycle": 0,
+   "documents": 22,
+   "nodes": 2131,
+   "listeners": 1139,
+   "heapKb": 4598
+  },
+  {
+   "cycle": 1,
+   "documents": 18,
+   "nodes": 275,
+   "listeners": 227,
+   "heapKb": 2783.21484375
+  },
+  {
+   "cycle": 10,
+   "documents": 19,
+   "nodes": 308,
+   "listeners": 227,
+   "heapKb": 3281.765625
+  },
+  {
+   "cycle": 25,
+   "documents": 19,
+   "nodes": 308,
+   "listeners": 227,
+   "heapKb": 3439.94921875
+  },
+  {
+   "cycle": 50,
+   "documents": 19,
+   "nodes": 308,
+   "listeners": 227,
+   "heapKb": 3698.82421875
+  }
+ ]
+}
