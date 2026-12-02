@@ -37,7 +37,7 @@ async function bundle() {
 // compare elements, not two ways of writing them: an empty element closed «" />», not «"/>»;
 // attribute names in lower case, as HTML reads them (React on the server keeps the case of some
 // properties: srcSet, fetchPriority, inputMode); an attribute that needs no value (data-reveal, required) without «=""»; a
-// form with class, method and action first — React 19 writes method and action last.
+// form with id, class, method and action first — React 19 writes method and action last.
 function asTemplates(markup: string): string {
   return markup
     .replaceAll('"/>', '" />')
@@ -47,7 +47,7 @@ function asTemplates(markup: string): string {
     .replace(/ (data-[a-z-]+|required|checked|selected|hidden|autofocus)=""/g, ' $1')
     .replace(/<form ([^>]*)>/g, (_, attributes: string) => {
       const list = [...attributes.matchAll(/[a-z-]+(?:="[^"]*")?/g)].map(([one]) => one);
-      const rank = (one: string) => ['class', 'method', 'action'].indexOf(one.split('=')[0]!);
+      const rank = (one: string) => ['id', 'class', 'method', 'action'].indexOf(one.split('=')[0]!);
       const first = list.filter((one) => rank(one) >= 0).sort((a, b) => rank(a) - rank(b));
       return `<form ${[...first, ...list.filter((one) => rank(one) < 0)].join(' ')}>`;
     });

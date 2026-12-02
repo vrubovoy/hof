@@ -19,7 +19,8 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { NavigationType, useLocation, useNavigationType, type Location } from 'react-router';
 import { isCancelledError } from '@tanstack/react-query';
-import { cancelView, freshView, queryClient, SessionOver, viewQuery } from './queries.ts';
+import { freshAfterWrites, say } from './expense.ts';
+import { cancelView, freshView, Outdated, queryClient, SessionOver, viewQuery } from './queries.ts';
 import { switchStylesheet } from './styles.ts';
 
 // The link pressed last, read when the address it leads to comes: a plain press on a link of the
@@ -81,21 +82,29 @@ export function useShownLocation(): Location {
       return;
     }
     const away = leave(type);
+    // M14.5: the way to the record just written (ExpenseForm) or saved (RecordForm): an expense
+    // comes with the coins and the pen; if the view does not come, the record is written all the
+    // same — said so, the page left as it is. Only forwards: Back to it again is no new record.
+    const act = (location.state as { written?: unknown } | null)?.written;
+    const written = type === NavigationType.Push && (act === 'expense' || act === 'record');
     // `left`: another move came first (a link, Back); `done`: this view is in place.
     let left = false;
     let done = false;
-    Promise.all([freshView(query), sleep(away.ms)]).then(
+    // Data asked before a record was written are old: asked again before they are shown.
+    freshAfterWrites(() => freshView(query), sleep(away.ms)).then(
       () => {
         if (left) return;
         done = true;
         places.set(shown.location.key, window.scrollY);
-        setShown({ location, fx: away.fx });
+        setShown({ location, fx: written && act === 'expense' ? 'expense' : away.fx });
       },
       (error: unknown) => {
         if (left || isCancelledError(error)) return;
         if (error instanceof SessionOver) {
           void queryClient.cancelQueries();
           queryClient.clear();
+        } else if (written && !(error instanceof Outdated)) {
+          return say(act === 'expense' ? 'stale' : 'saved', location.key);
         }
         loadByBrowser(location);
       },
@@ -116,15 +125,18 @@ export function useShownLocation(): Location {
     if (query !== null) switchStylesheet(query.module);
   }, [shown.location]);
 
-  // The view comes in (not the first: the page loaded by the browser came in by fx-head.js), and
-  // fx.js sets up what lives in it.
+  // The view comes in (not the first: the page loaded by the browser came in by fx-head.js) — its
+  // classes before its first frame (M14.5: the record of an expense is written in from its first
+  // frame) — and fx.js sets up what lives in it.
   const [first] = useState(shown.location.key);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (shown.location.key !== first) {
       document.dispatchEvent(new CustomEvent('hof:arrive', { detail: { fx: shown.fx } }));
     }
-    document.dispatchEvent(new CustomEvent('hof:view'));
   }, [shown, first]);
+  useEffect(() => {
+    document.dispatchEvent(new CustomEvent('hof:view'));
+  }, [shown]);
 
   return shown.location;
 }

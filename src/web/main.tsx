@@ -11,7 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { CourtView } from './court.tsx';
 import { freshView, queryClient, viewQuery } from './queries.ts';
-import { HistoryView, PouchesView, PouchView } from './saeckel.tsx';
+import { HistoryView, LeftNote, PouchesView, PouchView, RecordView } from './saeckel.tsx';
 import { listenForPresses, useShownLocation } from './way.tsx';
 
 function embedded<T>(id: string): T {
@@ -36,12 +36,16 @@ class FullLoadOnError extends Component<{ children: ReactNode }, { failed: boole
 function Views() {
   const shown = useShownLocation();
   return (
-    <Routes location={shown}>
-      <Route path="/" element={<CourtView />} />
-      <Route path="/saeckel/" element={<PouchesView />} />
-      <Route path="/saeckel/pouches/:id" element={<PouchView />} />
-      <Route path="/saeckel/history" element={<HistoryView />} />
-    </Routes>
+    <>
+      <LeftNote />
+      <Routes location={shown}>
+        <Route path="/" element={<CourtView />} />
+        <Route path="/saeckel/" element={<PouchesView />} />
+        <Route path="/saeckel/pouches/:id" element={<PouchView />} />
+        <Route path="/saeckel/history" element={<HistoryView />} />
+        <Route path="/saeckel/operations/:id" element={<RecordView />} />
+      </Routes>
+    </>
   );
 }
 

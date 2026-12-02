@@ -1060,11 +1060,18 @@ function start() {
   document.addEventListener('hof:arrive', (event) => {
     if (!(event instanceof CustomEvent)) return;
     const fx = event.detail.fx;
-    root.classList.remove(...LEAVING);
+    root.classList.remove(...LEAVING, 'spent');
     const move = canMove(settings, reduced.matches);
     if (move && Object.hasOwn(ARRIVE_CLASS, fx)) root.classList.add(ARRIVE_CLASS[fx]);
     if (fx === 'flip-fwd' || fx === 'flip-back' || fx === 'page') playSound('page');
     if (fx === 'door' && !move) playSound('door');
+    // M14.5: the view of an expense the server has written (src/web/expense.ts) — the coins, also
+    // without «Анимации», and with them the record written in and the pouch squeezed, as after
+    // the page of M13 (spent: fx-head.js takes it away with the pen mark).
+    if (MONEY.includes(fx)) playSound('coins');
+    if (fx === 'expense' && move && document.querySelector('mark.move') !== null) {
+      root.classList.add('spent');
+    }
   });
 
   // A page put away while it slides (Back pressed at once) does not follow the link when it

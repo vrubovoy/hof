@@ -364,7 +364,8 @@ describe('a record', () => {
     await pool.query('UPDATE pouches SET is_archived = true WHERE id = $1', [old]);
     const res = await get(`/saeckel/operations/${id}`, 'anna');
     assert.equal(res.status, 200);
-    assert.ok(fold(await res.text()).includes('<dt>Из мешка</dt> <dd>Старый</dd>'));
+    // M14.5: a React view, without spaces between tags.
+    assert.match(fold(await res.text()), /<dt>Из мешка<\/dt> ?<dd>Старый<\/dd>/);
   });
 
   test('somebody else’s, a missing one and a wrong id: the same 404', async () => {

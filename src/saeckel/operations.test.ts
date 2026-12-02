@@ -179,12 +179,13 @@ describe('the page of a record', () => {
     await pool.query('UPDATE pouches SET is_archived = true WHERE id = ANY($1)', [[old, older]]);
     const one = fold(await (await get(`/saeckel/operations/${spent}`, 'anna')).text());
     assert.ok(!one.includes('<form'));
+    // M14.5: a React view, without spaces between tags.
     assert.ok(
       one.includes(
-        `<p class="note note-error"> Мешок «<a class="link" href="/saeckel/pouches/${old}">Старый</a>» в Кладовой:`,
+        `<p class="note note-error">Мешок «<a class="link" href="/saeckel/pouches/${old}">Старый</a>» в Кладовой:`,
       ),
     );
-    assert.ok(one.includes('исправляется и не удаляется. Сначала верните мешок. </p>'));
+    assert.ok(one.includes('исправляется и не удаляется. Сначала верните мешок.</p>'));
     const two = await (await get(`/saeckel/operations/${moved}`, 'anna')).text();
     assert.equal((two.match(/в Кладовой: запись с ним не/g) ?? []).length, 2);
     for (const id of [kept, income]) {
@@ -683,7 +684,7 @@ describe('Удалить: the page', () => {
       const page = fold(await (await get(`/saeckel/operations/${id}`, 'anna')).text());
       assert.ok(
         page.includes(
-          `<details class="delete"> <summary class="btn btn-danger">Удалить</summary> <form method="post" action="/saeckel/operations/${id}/delete"> <button type="submit" class="btn btn-danger">Удалить запись</button> </form> </details>`,
+          `<details class="delete"><summary class="btn btn-danger">Удалить</summary><form method="post" action="/saeckel/operations/${id}/delete"><button type="submit" class="btn btn-danger">Удалить запись</button></form></details>`,
         ),
         String(id),
       );
