@@ -1,0 +1,23 @@
+# node --env-file=.env src/money-check.ts against ../hof-b-old (origin/m14/react c2cf723, bundle a25899869d7b), 2026-12-02
+✔ double: POST 1, записей 1
+✔ offline: POST 0 (и 3 с после сети); записка offline; кнопка включена
+✔ lost: POST 1 (с повторным нажатием), записей 1; записка lost; кнопка выключена
+✔ answer500: 500 вместо сервера: POST 1, записей 0; записка answer; кнопка выключена
+✔ viewFailed: GET вида после 201 оборван: POST 1, записей 1; записка stale; форма заперта
+✔ resentBeforeView: POST 1, записей 1; форма после 201: ОТКРЫТА; конец /saeckel/pouches/1?fresh=1168; остатки = SQL
+✖ resentAfterLink: POST 2, записей 2; форма после 201: ОТКРЫТА; конец /saeckel/pouches/1?fresh=1170; остатки = SQL
+✖ resentAfterBack: POST 2, записей 2; форма после 201: ОТКРЫТА; конец /saeckel/pouches/1?fresh=1172; остатки = SQL
+✖ resentAfterLinkAnimated: POST 2, записей 2; форма после 201: ОТКРЫТА; конец /saeckel/pouches/1?fresh=1174; остатки = SQL
+✔ resentAfterReturn: POST 1, записей 1; форма после 201: ОТКРЫТА; конец /saeckel/pouches/1?fresh=1175; остатки = SQL
+✔ sentDuringMove: POST 1, записей 1; остатки = SQL
+✔ writtenDuringTurn: POST отпущен во время перелистывания: записей 1; остатков мешка на Мешках за всё время: 1 (20 096,81 ₽); остатки = SQL
+✔ formGoneWritten: форма снята до ответа: Мешки = SQL; затем новая трата прошла: POST 2, записей 2
+✔ formGoneUnknown: записано, ответ оборван после ухода на Мешки: записей 1; над Мешками записка lost
+✔ storeroom: мешок в Кладовой: POST 1, записей 0; «Мешок в Кладовой: траты в нём не записываются.»; форма убрана
+✔ sessionOver: сессия удалена: вход открыт, записей 0
+✔ otherPerson: вошёл другой: «Такой тропы во дворе нет», записей 0
+✔ recordResent: «Сохранить» снова до Летописи: POST 1, сумма в SQL 1999
+✖ recordResentAfterLink: 200 после ухода на Мешки, форма записи ещё на экране, нажата снова: POST 2, сумма в SQL 2999
+✔ uiIsSql: остатки и SQL: после траты =; Мешки =; «Назад» =; Мешки после другой вкладки =; «Назад» =; «Вперёд» =
+удалено 20 записей проверки; записей в базе: было 61, стало 61
+Не прошли: resentAfterLink, resentAfterBack, resentAfterLinkAnimated, recordResentAfterLink.

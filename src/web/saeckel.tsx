@@ -1,23 +1,13 @@
 // Prototype B of M14: the views of Säckel on the way — the frame, Мешки, a pouch and Летопись — as
 // React components drawing the markup of the HTML pages of src/saeckel/app.ts, on saeckel.css.
-// «Записать трату» is sent by the view (M14.5, expense.ts); the other forms are still the
-// browser's: they post as before and the page of the server comes.
+// «Записать трату» and «Сохранить» of a record are sent by the view (M14.5, expense.ts), guarded by
+// forms.ts (M14.6); the other forms are still the browser's: they post as before and the page of
+// the server comes.
 
-import { useMutation } from '@tanstack/react-query';
-import { useEffect, useRef, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import {
-  ended,
-  entryNow,
-  mayGo,
-  moneyWritten,
-  say,
-  sayRefusal,
-  sendExpense,
-  sendRecord,
-  useNote,
-  type Note,
-} from './expense.ts';
+import { sendExpense, sendRecord } from './expense.ts';
+import { entryNow, sayAbove, useLeftNote, useServerForm, type Note } from './forms.ts';
 import { Link, useView } from './links.tsx';
 import { queryClient, viewQuery } from './queries.ts';
 import type {
@@ -260,7 +250,6 @@ function PouchPane({ pane, heading }: { pane: PouchPaneData; heading: 1 | 2 }) {
           </a>
         </p>
       )}
-      <PaneNote />
       {pouch.archived ? (
         <form className="restore" method="post" action={`/saeckel/pouches/${pouch.id}/restore`}>
           <button type="submit" className="btn btn-ochre">
@@ -538,24 +527,9 @@ function EmptyHistory({ pictures }: { pictures: Pictures }) {
   );
 }
 
-// The parts of a money form of a view (expense.ts): the form as the page form sends it, the shut
-// form, and a refusal drawn — the first field refused gets the focus and the browser scrolls to it
-// (M13.9: autofocus of the page); it is a view of the measurement of M14 drawn without a new
-// document.
-function formBody(form: HTMLFormElement): URLSearchParams {
-  const body = new URLSearchParams();
-  // The forms have text fields and lists only: every value is a string.
-  for (const [name, value] of new FormData(form)) {
-    if (typeof value === 'string') body.append(name, value);
-  }
-  return body;
-}
-
-function useShut(): boolean {
-  const note = useNote();
-  return note !== null && 'kind' in note && note.kind !== 'offline' && note.from === entryNow();
-}
-
+// The parts of a money form of a view: a refusal drawn — the first field refused gets the focus and
+// the browser scrolls to it (M13.9: autofocus of the page); it is a view of the measurement of M14
+// drawn without a new document.
 function useRefusal(
   own: RefObject<HTMLFormElement | null>,
   errors: Partial<Record<RecordField, string>> | null,
@@ -567,14 +541,6 @@ function useRefusal(
     performance.mark('hof:view');
     performance.clearMarks('hof:view');
   }, [own, errors]);
-}
-
-// The session is over, or the pouch or the record is not this person's: the browser loads the
-// page, the server leads to the sign-in or says that there is no such thing.
-function loadAgain() {
-  void queryClient.cancelQueries();
-  queryClient.clear();
-  window.location.reload();
 }
 
 // A field of a form: drawn red with its error under it, as the page of M13 drew it.
@@ -657,8 +623,8 @@ function EntryFields({
   );
 }
 
-// «Записать трату» of a pouch (expenseForm of M13): sent by useMutation to the JSON of the expense
-// (expense.ts), once. A refusal draws the errors of the fields as the page of M13 did, what was
+// «Записать трату» of a pouch (expenseForm of M13): sent to the JSON of the expense (expense.ts)
+// under the guard of forms.ts. A refusal draws the errors of the fields as the page of M13 did, what was
 // typed stays; the record written leads to its pouch with it marked (?fresh), which comes with the
 // coins (way.tsx, fx.js).
 const RECORD_FIELDS: readonly RecordField[] = ['from', 'to', 'amount', 'date', 'note'];
@@ -673,56 +639,44 @@ function ExpenseForm({
 }) {
   const navigate = useNavigate();
   const own = useRef<HTMLFormElement>(null);
-  const shut = useShut();
-  const mutation = useMutation({
-    mutationFn: ({ body }: { body: URLSearchParams; from: string }) => sendExpense(pouchId, body),
-    // Here, not at mutate: the outcome is acted on also when the person has gone elsewhere.
-    onSuccess: (sent, { from }) => {
-      const here = entryNow() === from;
-      ended(sent.kind === 'written' && here);
-      if (sent.kind === 'written') {
-        moneyWritten(here);
-        if (!here) return;
-        const to = `/saeckel/pouches/${pouchId}${sent.id === null ? '' : `?fresh=${sent.id}`}`;
-        return navigate(to, { state: { written: 'expense' } });
-      }
-      if (sent.kind === 'stored') {
-        // The pouch went into the storeroom: nothing written; its view, asked again, has no form.
-        sayRefusal(sent.refusal, from);
-        return void queryClient.invalidateQueries({ queryKey: ['pouch', String(pouchId)] });
-      }
-      if (sent.kind === 'session' || sent.kind === 'missing') return loadAgain();
-      if (sent.kind === 'unknown') say(sent.why, from);
+  const { submit, shut, note, errors } = useServerForm({
+    send: (body) => sendExpense(pouchId, body),
+    written: (sent, here) => {
+      if (!here) return;
+      const to = `/saeckel/pouches/${pouchId}${sent.id === null ? '' : `?fresh=${sent.id}`}`;
+      void navigate(to, { state: { written: 'expense' } });
+    },
+    // The pouch went into the storeroom: nothing written; its view, asked again, has no form.
+    stored: (sent, _here, from) => {
+      sayAbove({ refusal: sent.refusal }, from);
+      void queryClient.invalidateQueries({ queryKey: ['pouch', String(pouchId)] });
     },
   });
-  const errors = mutation.data?.kind === 'refused' ? mutation.data.errors : null;
   useRefusal(own, errors);
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (mayGo()) mutation.mutate({ body: formBody(event.currentTarget), from: entryNow() });
-  };
   return (
-    <form
-      ref={own}
-      className="expense"
-      method="post"
-      action={`/saeckel/pouches/${pouchId}/expense`}
-      data-fx="expense"
-      onSubmit={submit}
-    >
-      <Heading className="title t-3 visually-hidden-phone">Записать трату</Heading>
-      <div className="expense-row">
-        <EntryFields
-          form={form}
-          values={{ amount: '', date: form.date, note: '' }}
-          errors={errors}
-        />
-        <button type="submit" className="btn btn-ochre" disabled={shut}>
-          Записать трату
-        </button>
-      </div>
-    </form>
+    <>
+      {note !== null && <NoteText note={note} />}
+      <form
+        ref={own}
+        className="expense"
+        method="post"
+        action={`/saeckel/pouches/${pouchId}/expense`}
+        data-fx="expense"
+        onSubmit={submit}
+      >
+        <Heading className="title t-3 visually-hidden-phone">Записать трату</Heading>
+        <div className="expense-row">
+          <EntryFields
+            form={form}
+            values={{ amount: '', date: form.date, note: '' }}
+            errors={errors}
+          />
+          <button type="submit" className="btn btn-ochre" disabled={shut}>
+            Записать трату
+          </button>
+        </div>
+      </form>
+    </>
   );
 }
 
@@ -771,32 +725,18 @@ export function RecordView() {
 function RecordForm({ data, form }: { data: RecordData; form: RecordFormData }) {
   const navigate = useNavigate();
   const own = useRef<HTMLFormElement>(null);
-  const shut = useShut();
-  const mutation = useMutation({
-    mutationFn: ({ body }: { body: URLSearchParams; from: string }) => sendRecord(data.id, body),
-    onSuccess: (sent, { from }) => {
-      const here = entryNow() === from;
-      ended(sent.kind === 'saved' && here);
-      if (sent.kind === 'saved') {
-        moneyWritten(here);
-        return here ? navigate(sent.back, { state: { written: 'record' } }) : undefined;
-      }
-      if (sent.kind === 'stored') {
-        // A pouch of it went into the storeroom: nothing changed; the record now, to read.
-        const shown = viewQuery(window.location.pathname, window.location.search);
-        if (here && shown !== null) queryClient.setQueryData(shown.key, sent.record);
-        return;
-      }
-      if (sent.kind === 'session' || sent.kind === 'missing') return loadAgain();
-      if (sent.kind === 'unknown') say(sent.why, from);
+  const { submit, shut, note, errors } = useServerForm({
+    send: (body) => sendRecord(data.id, body),
+    written: (sent, here) => {
+      if (here) void navigate(sent.back, { state: { written: 'record' } });
+    },
+    // A pouch of it went into the storeroom: nothing changed; the record now, to read.
+    stored: (sent, here) => {
+      const shown = viewQuery(window.location.pathname, window.location.search);
+      if (here && shown !== null) queryClient.setQueryData(shown.key, sent.record);
     },
   });
-  const errors = mutation.data?.kind === 'refused' ? mutation.data.errors : null;
   useRefusal(own, errors);
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (mayGo()) mutation.mutate({ body: formBody(event.currentTarget), from: entryNow() });
-  };
 
   const place =
     data.place === null ? null : (
@@ -850,7 +790,7 @@ function RecordForm({ data, form }: { data: RecordData; form: RecordFormData }) 
   } else body = <div className="entry-row">{entry}</div>;
   return (
     <>
-      <PaneNote />
+      {note !== null && <NoteText note={note} />}
       <form
         ref={own}
         id="record"
@@ -937,14 +877,10 @@ function NoteText({ note }: { note: Note }) {
   );
 }
 
-// The note in the pane of the form it was sent from.
-function PaneNote() {
-  const note = useNote();
-  return note !== null && note.from === entryNow() ? <NoteText note={note} /> : null;
-}
-
-// The note of a form left before its answer came: above the view the person is at now.
-export function LeftNote() {
-  const note = useNote();
-  return note !== null && note.from !== entryNow() ? <NoteText note={note} /> : null;
+// A note of a form gone or going (forms.ts): above the view of the entry it was said for — the view
+// the person is at, or the one they are on their way to.
+export function LeftNote({ shown }: { shown: string }) {
+  const left = useLeftNote();
+  if (left === null || (left.entry !== shown && left.entry !== entryNow())) return null;
+  return <NoteText note={left.note} />;
 }

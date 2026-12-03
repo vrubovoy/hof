@@ -1,22 +1,16 @@
-// Prototype B of M14 (Issue #168): «Записать трату» of the views — and, the exercise of M14.5,
-// «Сохранить» of a record — by the rules for money of the plan of M14. The form goes to its JSON
-// (POST /saeckel/data/pouches/:id/expense, /saeckel/data/operations/:id; urlencoded, as the page
-// form) once: a synchronous guard of this document lets one money POST go at a time, and none
-// while an earlier one has an outcome nobody knows — isPending of useMutation alone would let a
-// second press through before React draws again. Nothing is repeated, nothing is held to be sent
-// later, no balance is changed before the server has written the record.
+// Prototype B of M14 (Issue #168): the money POSTs of the views — «Записать трату» of a pouch and,
+// the exercise of M14.5, «Сохранить» of a record — to their JSON (POST
+// /saeckel/data/pouches/:id/expense, /saeckel/data/operations/:id; urlencoded, as the page form).
+// Nothing is repeated, nothing is held to be sent later, no balance is changed before the server
+// has written the record. The guard that sends each form once is forms.ts (M14.6).
 //
 // What the answer says:
-//  - written (201): the data of Säckel are old now; the views ask the server again (moneyWritten);
+//  - written (201, 200 of a record): the data of Säckel are old now; the views ask again;
 //  - refused (400): nothing written — the errors of the fields, or the pouch is in the storeroom;
 //  - the session is over (401): the cache goes, the browser loads the sign-in;
-//  - no such pouch (404): the browser loads the page, the server says so;
-//  - no answer, or one not understood: nobody knows whether it was written — the person is told
-//    so and asked to look at Летопись first; the form stays shut until another view.
-// A record written whose view then fails to come (written, the network gone) is not that: the
-// note says it is written, and nothing offers to send it again.
+//  - no such pouch or record (404): the browser loads the page, the server says so;
+//  - no answer, or one not understood: nobody knows whether it was written.
 
-import { useSyncExternalStore } from 'react';
 import type {
   ExpenseAnswer,
   ExpenseField,
@@ -26,13 +20,11 @@ import type {
 } from '../saeckel/data.ts';
 import { queryClient } from './queries.ts';
 
-// What became of a money POST, whatever form sent it: the answer of the server (`answer` null when
-// its body could not be read), or one of the outcomes every form treats alike.
-type Answered<T> =
-  | { kind: 'answered'; status: number; answer: T | null }
-  | { kind: 'session' }
-  | { kind: 'missing' }
-  | { kind: 'unknown'; why: 'lost' | 'answer' };
+// The outcomes every money form treats alike (forms.ts).
+export type Common =
+  { kind: 'session' } | { kind: 'missing' } | { kind: 'unknown'; why: 'lost' | 'answer' };
+
+type Answered<T> = { kind: 'answered'; status: number; answer: T | null } | Common;
 
 // The form sent, the answer read; never thrown. The request is not aborted by anything: an
 // aborted money POST is one nobody knows the outcome of.
@@ -54,8 +46,6 @@ async function sendMoney<T>(url: string, body: URLSearchParams, statuses: number
   }
   return { kind: 'answered', status: response.status, answer } as Answered<T>;
 }
-
-type Common = Exclude<Answered<never>, { kind: 'answered' }>;
 
 export type Sent =
   | { kind: 'written'; id: number | null }
@@ -81,7 +71,7 @@ export async function sendExpense(pouchId: number, body: URLSearchParams): Promi
 }
 
 export type Saved =
-  | { kind: 'saved'; back: string }
+  | { kind: 'written'; back: string }
   | { kind: 'refused'; errors: Partial<Record<RecordField, string>> }
   | { kind: 'stored'; record: RecordData }
   | Common;
@@ -94,7 +84,7 @@ export async function sendRecord(id: number, body: URLSearchParams): Promise<Sav
   const { status, answer } = sent;
   if (status === 200) {
     return {
-      kind: 'saved',
+      kind: 'written',
       back: answer !== null && 'back' in answer ? answer.back : '/saeckel/history',
     };
   }
@@ -102,78 +92,6 @@ export async function sendRecord(id: number, body: URLSearchParams): Promise<Sav
   if (answer !== null && 'record' in answer) return { kind: 'stored', record: answer.record };
   return { kind: 'unknown', why: 'answer' };
 }
-
-// What the person is told outside the fields of the form: `from` — the entry of the history the
-// form was sent from; the note is drawn by that form while it is shown, above the view otherwise.
-export type NoteKind = 'offline' | 'lost' | 'answer' | 'stale' | 'saved';
-export type Note = { kind: NoteKind; from: string } | { refusal: string; from: string };
-
-let note: Note | null = null;
-// A money POST on its way, and the form shut after an outcome nobody knows or a record written
-// whose view did not come: until another view.
-let pending = false;
-let shut = false;
-const listeners = new Set<() => void>();
-
-function set(next: Note | null) {
-  note = next;
-  for (const listener of listeners) listener();
-}
-
-export function useNote(): Note | null {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => note,
-    () => null,
-  );
-}
-
-// The entry of the history now: React Router keeps its key in history.state.
-export const entryNow = (): string => (history.state as { key?: string } | null)?.key ?? 'default';
-
-// Whether a press of «Записать трату» sends the form: called synchronously, in the submit event,
-// before anything is drawn again. No network known to the browser: nothing goes, and nothing goes
-// by itself when it comes back.
-export function mayGo(): boolean {
-  if (pending || shut) return false;
-  if (navigator.onLine === false) {
-    set({ kind: 'offline', from: entryNow() });
-    return false;
-  }
-  pending = true;
-  set(null);
-  return true;
-}
-
-// The note of an outcome nobody knows, or of a record written without its view; the form shut.
-export function say(kind: NoteKind, from: string) {
-  shut = kind !== 'offline';
-  set({ kind, from });
-}
-
-export function sayRefusal(refusal: string, from: string) {
-  set({ refusal, from });
-}
-
-// The money POST has its answer, whatever it is.
-// `written`: the record is written and the person is still at its form — the form stays shut
-// until the view after it is in place: the old form, still shown while that view comes, would
-// send the same record again.
-export function ended(written: boolean) {
-  pending = false;
-  if (written) shut = true;
-}
-
-// Another view is in place: what was said belongs to the one before. A POST still on its way keeps
-// its guard; its outcome is said where the person is then.
-export function viewShown() {
-  shut = false;
-  set(null);
-}
-if (typeof document !== 'undefined') document.addEventListener('hof:view', viewShown);
 
 // A record written: every view of Säckel is old now. The view shown is asked again at once when the
 // person is no longer at the form (they went elsewhere while it was sent); otherwise the way to

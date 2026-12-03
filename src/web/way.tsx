@@ -19,7 +19,8 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { NavigationType, useLocation, useNavigationType, type Location } from 'react-router';
 import { isCancelledError } from '@tanstack/react-query';
-import { freshAfterWrites, say } from './expense.ts';
+import { freshAfterWrites } from './expense.ts';
+import { sayAbove } from './forms.ts';
 import { cancelView, freshView, Outdated, queryClient, SessionOver, viewQuery } from './queries.ts';
 import { switchStylesheet } from './styles.ts';
 
@@ -104,7 +105,7 @@ export function useShownLocation(): Location {
           void queryClient.cancelQueries();
           queryClient.clear();
         } else if (written && !(error instanceof Outdated)) {
-          return say(act === 'expense' ? 'stale' : 'saved', location.key);
+          return sayAbove({ kind: act === 'expense' ? 'stale' : 'saved' }, location.key);
         }
         loadByBrowser(location);
       },

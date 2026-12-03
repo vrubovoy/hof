@@ -37,7 +37,7 @@ function Views() {
   const shown = useShownLocation();
   return (
     <>
-      <LeftNote />
+      <LeftNote shown={shown.key} />
       <Routes location={shown}>
         <Route path="/" element={<CourtView />} />
         <Route path="/saeckel/" element={<PouchesView />} />

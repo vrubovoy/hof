@@ -437,6 +437,9 @@ interface Visit {
   // M12.7: the images of the unrolling the CSS names — the cloth and the roll ('' — none).
   cloth?: string;
   roll?: string;
+  // M14.6: a shell of the views (prototype B): an empty #app whose view the bundle draws after the
+  // parse, before DOMContentLoaded.
+  views?: boolean;
 }
 
 // M12.7: an image fx-head.js asks for (new Image()): its address and its listeners; a test says
@@ -516,6 +519,7 @@ function visit({
   scenes = [],
   cloth = CLOTH,
   roll = ROLL,
+  views = false,
 }: Visit) {
   const raw = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value));
   if (arrive !== undefined) session.set('hof.arrive', raw(arrive));
@@ -554,6 +558,7 @@ function visit({
       get readyState() {
         return state;
       },
+      getElementById: (id: string) => (views && id === 'app' ? {} : null),
       addEventListener: listen,
       querySelector: (selector: string) =>
         (shows ? shown.has(selector) : marker && selector !== '') &&
@@ -601,8 +606,12 @@ function visit({
       if (state === 'loading') state = 'interactive';
       fire('readystatechange');
     },
-    // What the page shows goes away (to see that nothing is checked again).
+    // What the page shows goes away (to see that nothing is checked again), or comes (M14.6: the
+    // view drawn by the bundle).
     hide: (selector: string) => void shown.delete(selector),
+    show: (selector: string) => void shown.add(selector),
+    // M14.6: the modules have run — in a shell of the views, the first view is drawn.
+    contentLoaded: () => fire('DOMContentLoaded'),
     frame: () => frames.splice(0).forEach((frame) => frame()),
     // How many frames are asked for now.
     asked: () => frames.length,
@@ -1426,6 +1435,33 @@ describe('fx-head.js: the banner waits for its cloth (M12.7)', () => {
     key.parsed();
     assert.deepEqual(key.classes(), ['fx-on', 'key-off']);
     assert.deepEqual(key.asks(), []);
+  });
+
+  // M14.6 (Q28): in a shell of the views the parse ends with an empty #app; the banner comes with
+  // the first view, which the bundle draws before DOMContentLoaded. It unrolls as on the page of
+  // the server — the same wait for its cloth, the same animations.
+  test('a shell of the views: looked for when its first view is drawn, then it unrolls', () => {
+    const page = visit({ ...SIGNED_IN, shows: [], views: true });
+    page.parsed();
+    page.frame();
+    assert.deepEqual(page.classes(), WAITS, 'the shell parsed, its view not drawn yet');
+    assert.deepEqual(page.asks(), [], 'nothing asked before the view is drawn');
+    page.show('.banner');
+    page.contentLoaded();
+    assert.deepEqual(page.asks(), [
+      'https://hof.test/static/img/menu-banner.webp?v=1',
+      'https://hof.test/static/img/banner-roll.webp?v=2',
+    ]);
+    page.load();
+    assert.deepEqual(page.classes(), UNROLLS);
+  });
+
+  test('a shell of the views whose view has no banner: no effect, as on a page without it', () => {
+    const page = visit({ ...SIGNED_IN, shows: [], views: true });
+    page.parsed();
+    page.contentLoaded();
+    assert.deepEqual(page.classes(), ['fx-on']);
+    assert.equal(page.arrived(), undefined);
   });
 });
 

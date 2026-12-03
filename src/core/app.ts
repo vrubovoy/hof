@@ -667,7 +667,11 @@ function loginPage(form: LoginForm) {
 // document of the way. The shell of / names no markup of it: the bundle draws it from the data
 // embedded here (data.ts, src/embed.ts). The map is preloaded, so that it comes while the bundle
 // does; fx-head.js and fx.js are those of every page (the music and the effects stay outside
-// React), data-session as on any page of a signed-in person.
+// React), data-session as on any page of a signed-in person. M14.6 (Q28): the cloth and the roll
+// of the banner on a computer are preloaded too — a page of the server has the banner in its
+// markup, and the browser asks for them at once; here the banner is drawn by the bundle, and on a
+// slow line they came after the courtyard was out of the dark, so the banner after the sign-in did
+// not unroll (fx-head.js, M12.7).
 const COURT_PICTURES: CourtPictures = {
   map: asset('img/scene-courtyard-map.webp'),
   map2x: asset('img/scene-courtyard-map@2x.webp'),
@@ -715,6 +719,18 @@ function courtShell(data: CourtData) {
           imagesrcset="${COURT_PICTURES.map} 1536w, ${COURT_PICTURES.map2x} 3072w"
           imagesizes="(max-width: 1023.98px) 100vw, calc(100vw - 288px)"
           fetchpriority="high"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="${asset('img/menu-banner.webp')}"
+          media="(min-width: 1024px)"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="${asset('img/banner-roll.webp')}"
+          media="(min-width: 1024px)"
         />
         <script src="${asset('fx-head.js')}"></script>
         <script type="module" src="${asset('fx.js')}"></script>
