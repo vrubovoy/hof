@@ -1,0 +1,74 @@
+{
+ "label": "B hardening memory, Network on",
+ "scenario": "full",
+ "date": "2026-12-02T12:01:48.258Z",
+ "product": "Chrome/158.0.8127.89",
+ "flags": [
+  "--headless",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "--mute-audio",
+  "--hide-scrollbars",
+  "--autoplay-policy=no-user-gesture-required"
+ ],
+ "node": "v24.22.1",
+ "power": {
+  "start": "сеть 100 %",
+  "end": "сеть 100 %"
+ },
+ "build": [
+  "/static/fx-head.js?v=ed169d917335",
+  "/static/fx.js?v=c08385487291",
+  "/static/hof.css?v=ba39726e8b2c",
+  "/static/img/hof-mark.svg?v=7c4d56e9aed5",
+  "/static/img/ink-blot-small.webp?v=401b2ef1e3d2",
+  "/static/img/ink-drip.webp?v=1549d14679d7",
+  "/static/img/ink-splatter-b.webp?v=2a0cb85ec275",
+  "/static/img/login-desktop-v2.webp?v=aaa908aebda6",
+  "2x.webp?v=578c38be99cf",
+  "2x.webp?v=a08dae9a59f1",
+  "3x.webp?v=1d595be56c1e"
+ ],
+ "fingerprint": "Казна0,00 ₽Разложить+ ДоходЕдапоследняя трата −474,76 ₽20 226,68 ₽Домпоследняя трата −511,89 ₽20 106,86 ₽Детипоследняя трата −548,02 ₽19 988,04 ₽Отпускпоследняя трата −185,15 ₽20 271,22 ₽+ Новый мешок",
+ "runs": 10,
+ "loads": [],
+ "chain": [],
+ "music": [],
+ "memory": [
+  {
+   "cycle": 0,
+   "documents": 22,
+   "nodes": 2126,
+   "listeners": 1134,
+   "heapKb": 4598.74609375
+  },
+  {
+   "cycle": 1,
+   "documents": 18,
+   "nodes": 275,
+   "listeners": 226,
+   "heapKb": 2789.41796875
+  },
+  {
+   "cycle": 10,
+   "documents": 18,
+   "nodes": 275,
+   "listeners": 226,
+   "heapKb": 3295.0390625
+  },
+  {
+   "cycle": 25,
+   "documents": 19,
+   "nodes": 308,
+   "listeners": 226,
+   "heapKb": 3468.42578125
+  },
+  {
+   "cycle": 50,
+   "documents": 19,
+   "nodes": 308,
+   "listeners": 226,
+   "heapKb": 3718.48046875
+  }
+ ]
+}
