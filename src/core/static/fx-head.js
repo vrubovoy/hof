@@ -189,6 +189,25 @@
     if (cls !== null) root.classList.add(...cls.split(' '));
     if (cls !== null && keep) root.classList.add('keep-banner');
   }
+  // M14.6: the page parsed. A shell of the views (#app, prototype B of M14) has no markup of its
+  // view: the bundle — a module, run after the parse and before DOMContentLoaded — draws it. There
+  // the page is parsed at DOMContentLoaded; a page of the server is parsed at readystatechange, as
+  // before.
+  let drawn = false;
+  document.addEventListener('DOMContentLoaded', () => (drawn = true), { once: true });
+  const waitingForView = () => document.getElementById('app') !== null && !drawn;
+  /** @param {() => void} callback */
+  const whenParsed = (callback) => {
+    document.addEventListener(
+      'readystatechange',
+      () => {
+        if (waitingForView()) {
+          document.addEventListener('DOMContentLoaded', callback, { once: true });
+        } else callback();
+      },
+      { once: true },
+    );
+  };
   // What the act shows is checked at the first frame or when the page is parsed, whichever comes
   // first. There, the effect stays; not there once the page is parsed — no effect. M12.7: a frame
   // drawn while the page is still being parsed proves nothing (Firefox can draw before the parser
@@ -198,13 +217,13 @@
     const check = () => {
       if (checked) return;
       const found = document.querySelector(marker) !== null;
-      if (!found && document.readyState === 'loading') return;
+      if (!found && (document.readyState === 'loading' || waitingForView())) return;
       checked = true;
       if (found) return;
       end(ARRIVALS);
       delete root.dataset.arrived;
     };
-    document.addEventListener('readystatechange', check, { once: true });
+    whenParsed(check);
     requestAnimationFrame(check);
   }
   // The slide in and the way out of the dark end with their veil (both CSS files name the
@@ -242,33 +261,29 @@
     document.addEventListener('focusin', (event) => {
       if (event.target instanceof Element && event.target.closest('.banner') !== null) skip();
     });
-    document.addEventListener(
-      'readystatechange',
-      () => {
-        if (!root.classList.contains('unroll-wait')) return;
-        const banner = document.querySelector('.banner');
-        if (banner === null || banner.getClientRects().length === 0) return go();
-        // The cloth (the border of the banner) and the roll (after the shell, its parent).
-        const urls = [
-          getComputedStyle(banner).borderImageSource,
-          banner.parentElement === null
-            ? ''
-            : getComputedStyle(banner.parentElement, '::after').backgroundImage,
-        ].flatMap((value) => /^url\("?([^")]*)"?\)$/.exec(value)?.slice(1) ?? []);
-        if (urls.length === 0) return go();
-        let waiting = urls.length;
-        for (const url of urls) {
-          const image = new Image();
-          image.addEventListener('load', () => {
-            waiting -= 1;
-            if (waiting === 0 && root.classList.contains('unroll-wait')) go();
-          });
-          image.addEventListener('error', skip);
-          image.src = url;
-        }
-      },
-      { once: true },
-    );
+    whenParsed(() => {
+      if (!root.classList.contains('unroll-wait')) return;
+      const banner = document.querySelector('.banner');
+      if (banner === null || banner.getClientRects().length === 0) return go();
+      // The cloth (the border of the banner) and the roll (after the shell, its parent).
+      const urls = [
+        getComputedStyle(banner).borderImageSource,
+        banner.parentElement === null
+          ? ''
+          : getComputedStyle(banner.parentElement, '::after').backgroundImage,
+      ].flatMap((value) => /^url\("?([^")]*)"?\)$/.exec(value)?.slice(1) ?? []);
+      if (urls.length === 0) return go();
+      let waiting = urls.length;
+      for (const url of urls) {
+        const image = new Image();
+        image.addEventListener('load', () => {
+          waiting -= 1;
+          if (waiting === 0 && root.classList.contains('unroll-wait')) go();
+        });
+        image.addEventListener('error', skip);
+        image.src = url;
+      }
+    });
   }
 
   // M12.16: a big picture of the first screen (data-reveal: its scene, or the image itself) is

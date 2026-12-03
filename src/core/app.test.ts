@@ -2826,6 +2826,19 @@ describe('the courtyard as data', () => {
       await (await raw(app, '/data/court', { cookie })).json(),
     );
   });
+
+  // M14.6 (Q28): the bundle draws the banner, so its cloth and roll are asked for at once — on a
+  // computer only, where the banner is.
+  test('the shell of / preloads the cloth and the roll of the banner on a computer', async (t) => {
+    const { app, cookie } = await found(t);
+    const page = await (await raw(app, '/', { cookie })).text();
+    for (const file of ['img/menu-banner.webp', 'img/banner-roll.webp']) {
+      const link = new RegExp(
+        `<link\\s+rel="preload"\\s+as="image"\\s+href="${coreStatic.url(file).replace(/[.?]/g, '\\$&')}"\\s+media="\\(min-width: 1024px\\)"\\s*/>`,
+      );
+      assert.match(page, link, file);
+    }
+  });
 });
 
 describe('the shell and the courtyard', () => {
