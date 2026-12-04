@@ -189,19 +189,27 @@ export function moveByKey(date, key, shift, earliest, latest) {
 /** A date field of a form that the server gave its dates. */
 const DATE_FIELD = 'input[name="date"][data-today][data-earliest][data-latest]';
 
-/** @param {HTMLInputElement} input */
-function attach(input) {
+/**
+ * @param {HTMLInputElement} input
+ * @param {AbortSignal} signal lets go of the listeners of the page and the window (M14, below)
+ */
+function attach(input, signal) {
   const today = input.dataset.today ?? '';
   const earliest = input.dataset.earliest ?? '';
   const latest = input.dataset.latest ?? '';
   const id = `${input.id || 'date'}-calendar`;
   const taken = (/** @type {string} */ date) => date >= earliest && date <= latest;
 
-  // The field and its button in one box: the button inside the field at its right edge.
-  const box = document.createElement('span');
-  box.className = 'date-box';
-  input.before(box);
-  box.append(input);
+  // The field and its button in one box: the button inside the field at its right edge. A view of
+  // prototype B of M14 draws the box itself (React keeps the elements it made in their places).
+  let box = input.parentElement;
+  if (box === null || !box.classList.contains('date-box')) {
+    box = document.createElement('span');
+    box.className = 'date-box';
+    input.before(box);
+    box.append(input);
+  }
+  box.querySelector('.date-open')?.remove();
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'date-open';
@@ -378,14 +386,27 @@ function attach(input) {
       close(false);
     }
   };
-  document.addEventListener('pointerdown', away);
-  document.addEventListener('focusin', away);
-  window.addEventListener('resize', place);
+  document.addEventListener('pointerdown', away, { signal });
+  document.addEventListener('focusin', away, { signal });
+  window.addEventListener('resize', place, { signal });
+  signal.addEventListener('abort', () => card?.remove(), { once: true });
 }
 
+// The fields of the page. Prototype B of M14: the React views of the way are drawn in one
+// document; when a view is put in place (hof:view, src/web/way.tsx), the fields of the views gone
+// let go of the page and the calendars are set again on the fields there now.
 function start() {
-  document.querySelectorAll(DATE_FIELD).forEach((input) => {
-    if (input instanceof HTMLInputElement) attach(input);
+  let fields = new AbortController();
+  const mount = () => {
+    document.querySelectorAll(DATE_FIELD).forEach((input) => {
+      if (input instanceof HTMLInputElement) attach(input, fields.signal);
+    });
+  };
+  mount();
+  document.addEventListener('hof:view', () => {
+    fields.abort();
+    fields = new AbortController();
+    mount();
   });
 }
 

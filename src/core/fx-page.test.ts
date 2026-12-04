@@ -334,6 +334,7 @@ async function openChambers({
   fetching = true,
   blocked = false,
   path = '/',
+  view = false,
 }: {
   settings?: Settings | null;
   phone?: boolean;
@@ -348,6 +349,8 @@ async function openChambers({
   blocked?: boolean;
   // The path of the page: Säckel pages load anew from the back/forward cache (Q45).
   path?: string;
+  // A view of React: the page has #app, and its own bundle asks for fresh data (M15.1).
+  view?: boolean;
 } = {}) {
   FakeAudio.made = [];
   FakeAudio.refuse = false;
@@ -401,7 +404,14 @@ async function openChambers({
     hidden: false,
     readyState: 'loading',
     documentElement: root,
-    getElementById: (id: string) => (id === 'fx-settings' ? (court ? null : block) : null),
+    getElementById: (id: string) =>
+      id === 'fx-settings'
+        ? court
+          ? null
+          : block
+        : id === 'app' && view
+          ? new FakeElement()
+          : null,
     addEventListener: listen(on.document),
     querySelector: (selector: string) =>
       elements[selector] ??
@@ -1069,6 +1079,18 @@ describe('fx.js in a page: the way out through the gate (M12.15)', () => {
     assert.ok(root.classList.contains('stale'), 'no old balance shows on the way back');
     backFromCache();
     assert.equal(reloads.count, 1);
+  });
+
+  test('a view of React in Säckel (Q45) is left to its bundle: no reload by fx.js', async () => {
+    const { root, hide, backFromCache, reloads } = await openChambers({
+      settings: { anim: true },
+      path: '/saeckel/pouches/1',
+      view: true,
+    });
+    hide();
+    backFromCache();
+    assert.equal(reloads.count, 0);
+    assert.ok(!root.classList.contains('stale'));
   });
 
   test('a page of Core back from the cache (Q45) stays as it is', async () => {

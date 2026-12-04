@@ -3,6 +3,7 @@
 // unexpected_error log line (§4.1, §4.10), Säckel in the court (§2), and the failures that stop
 // the server before it opens the HTTP port.
 
+import { drawn } from './draw.ts';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -589,8 +590,13 @@ describe('Säckel in the court', () => {
     return { id: rows[0]!.id, token, cookie: `__Host-hof=${token}` };
   }
 
-  function get(path: string, cookie?: string) {
-    return app.request(path, { headers: { host: HOST, ...(cookie ? { cookie } : {}) } });
+  // Prototype B of M14: a view address answers with a shell, drawn as the browser shows it
+  // (src/draw.ts).
+  async function get(path: string, cookie?: string) {
+    const response = await app.request(path, {
+      headers: { host: HOST, ...(cookie ? { cookie } : {}) },
+    });
+    return drawn(path, response);
   }
 
   function post(path: string, fields: Record<string, string>, cookie?: string) {
@@ -606,6 +612,46 @@ describe('Säckel in the court', () => {
     assert.equal(res.status, 303);
     return res.headers.get('location')!;
   }
+
+  // M15.1: an expense and a change of a record go only through the JSON of their views.
+  const expenseOf = (pouch: string) => `${pouch.replace('/saeckel/', '/saeckel/data/')}/expense`;
+  async function spendFrom(
+    pouch: string,
+    fields: Record<string, string>,
+    cookie: string,
+  ): Promise<number> {
+    const res = await post(expenseOf(pouch), fields, cookie);
+    assert.equal(res.status, 201);
+    return ((await res.json()) as { id: number }).id;
+  }
+
+  // ARCHITECTURE.md 13.7 (M15.1): a shell of a view without JavaScript — the note in <noscript>,
+  // the same note inside #app for a bundle that did not load, each with the way out.
+  test('a shell of a view without JavaScript: the note and «Выйти», in <noscript> and in #app', async () => {
+    const { cookie } = await person('anna');
+    const pouch = await makePouch('Продукты', cookie);
+    for (const path of ['/', '/saeckel/', pouch, '/saeckel/history']) {
+      const res = await app.request(path, { headers: { host: HOST, cookie } });
+      assert.equal(res.status, 200, path);
+      assert.equal(res.headers.get('cache-control'), 'no-store', path);
+      const page = await res.text();
+      const noScript = /<noscript>([^]*?)<\/noscript>/.exec(page)?.[1] ?? '';
+      const inApp = /<div id="app" data-session>([^]*?)<\/div>/.exec(page)?.[1] ?? '';
+      assert.ok(noScript.includes('Двор открывается с включённым JavaScript'), path);
+      assert.equal(inApp.trim(), noScript.trim(), path);
+      // The way out is an ordinary form: no script needed, the common checks of POST.
+      assert.match(
+        noScript,
+        /<form method="post" action="\/logout">\s*<button type="submit" class="btn">Выйти<\/button>\s*<\/form>/,
+        path,
+      );
+      assert.ok(page.indexOf('<noscript>') < page.indexOf('<div id="app"'), path);
+    }
+    // The way out of the note signs out without a script.
+    const out = await post('/logout', {}, cookie);
+    assert.equal(out.status, 303);
+    assert.equal(out.headers.get('location'), '/login');
+  });
 
   test('the courtyard leads to Säckel: the banner with its emblem, the treasury, the list', async () => {
     const { cookie } = await person('anna');
@@ -644,6 +690,8 @@ describe('Säckel in the court', () => {
         coreStatic.url('fx.js'),
         saeckelStatic.url('amount.js'),
         saeckelStatic.url('calendar.js'),
+        // Prototype B of M14: the bundle of the React views, a file of Core given by main.ts.
+        coreStatic.url('build/app.js'),
       ],
     );
     const script = await get(saeckelStatic.url('amount.js'));
@@ -813,9 +861,9 @@ describe('Säckel in the court', () => {
     const owner = await person('owner', { admin: true });
     const anna = await person('anna');
     const hers = await makePouch('Анины деньги', anna.cookie);
-    const res = await post(`${hers}/expense`, { amount: '100', date: '', note: '' }, owner.cookie);
+    const res = await post(expenseOf(hers), { amount: '100', date: '', note: '' }, owner.cookie);
     assert.equal(res.status, 404);
-    assert.ok((await res.text()).includes(NOT_FOUND_H1));
+    assert.deepEqual(await res.json(), { error: 'not found' });
     const { rows } = await saeckelPool.query('SELECT 1 FROM operations');
     assert.equal(rows.length, 0);
   });
@@ -832,7 +880,7 @@ describe('Säckel in the court', () => {
     );
     try {
       const res = await post(
-        `${pouch}/expense`,
+        expenseOf(pouch),
         { amount: '7 777,77', date: '05.10.2026', note: 'тайная заметка' },
         cookie,
       );
@@ -848,7 +896,7 @@ describe('Säckel in the court', () => {
     assert.equal(errors.length, 1);
     assert.match(
       errors[0]!,
-      /^error unexpected_error method=POST path=\/saeckel\/pouches\/\d+\/expense error="refused for the test" /,
+      /^error unexpected_error method=POST path=\/saeckel\/data\/pouches\/\d+\/expense error="refused for the test" /,
     );
     for (const secret of [
       '7 777',
@@ -1118,13 +1166,10 @@ describe('Säckel in the court', () => {
     const owner = await person('owner', { admin: true });
     const anna = await person('anna');
     const hers = await makePouch('Анины деньги', anna.cookie);
-    const spent = await post(
-      `${hers}/expense`,
+    const record = await spendFrom(
+      hers,
       { amount: '7 777,77', date: '', note: 'тайная трата' },
       anna.cookie,
-    );
-    const record = Number(
-      new URL(spent.headers.get('location')!, ORIGIN).searchParams.get('fresh'),
     );
     const pouch = Number(hers.split('/').at(-1));
     const missing = await (await get('/saeckel/operations/99999', owner.cookie)).text();
@@ -1160,29 +1205,21 @@ describe('Säckel in the court', () => {
     const owner = await person('owner', { admin: true });
     const anna = await person('anna');
     const hers = await makePouch('Анины деньги', anna.cookie);
-    const spent = await post(
-      `${hers}/expense`,
-      { amount: '100', date: '', note: 'её' },
-      anna.cookie,
-    );
-    const record = Number(
-      new URL(spent.headers.get('location')!, ORIGIN).searchParams.get('fresh'),
-    );
+    const record = await spendFrom(hers, { amount: '100', date: '', note: 'её' }, anna.cookie);
     const pouch = hers.split('/').at(-1)!;
     const missing = await (await get('/saeckel/operations/99999', owner.cookie)).text();
-    for (const res of [
-      await get(`/saeckel/operations/${record}`, owner.cookie),
-      await post(
-        `/saeckel/operations/${record}`,
-        { from: pouch, amount: '1', date: '', note: 'чужое' },
-        owner.cookie,
-      ),
-    ]) {
-      assert.equal(res.status, 404);
-      const page = await res.text();
-      assert.ok(page.includes(NOT_FOUND_H1));
-      assert.equal(page, missing);
-    }
+    const opened = await get(`/saeckel/operations/${record}`, owner.cookie);
+    assert.equal(opened.status, 404);
+    const page = await opened.text();
+    assert.ok(page.includes(NOT_FOUND_H1));
+    assert.equal(page, missing);
+    const changed = await post(
+      `/saeckel/data/operations/${record}`,
+      { from: pouch, amount: '1', date: '', note: 'чужое' },
+      owner.cookie,
+    );
+    assert.equal(changed.status, 404);
+    assert.deepEqual(await changed.json(), { error: 'not found' });
     const { rows } = await saeckelPool.query('SELECT amount::text, note FROM operations');
     assert.deepEqual(rows, [{ amount: '10000', note: 'её' }]);
   });
@@ -1191,10 +1228,7 @@ describe('Säckel in the court', () => {
     const lines = captureLog(t);
     const { token, cookie } = await person('anna');
     const pouch = await makePouch('Тайный мешок', cookie);
-    const spent = await post(`${pouch}/expense`, { amount: '1', date: '', note: '' }, cookie);
-    const record = Number(
-      new URL(spent.headers.get('location')!, ORIGIN).searchParams.get('fresh'),
-    );
+    const record = await spendFrom(pouch, { amount: '1', date: '', note: '' }, cookie);
     await saeckelPool.query(
       "CREATE FUNCTION refuse_for_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'refused for the test'; END $$",
     );
@@ -1203,7 +1237,7 @@ describe('Säckel in the court', () => {
     );
     try {
       const res = await post(
-        `/saeckel/operations/${record}`,
+        `/saeckel/data/operations/${record}`,
         {
           from: pouch.split('/').at(-1)!,
           amount: '7 777,77',
@@ -1225,7 +1259,7 @@ describe('Säckel in the court', () => {
     assert.equal(errors.length, 1);
     assert.match(
       errors[0]!,
-      /^error unexpected_error method=POST path=\/saeckel\/operations\/\d+ error="refused for the test" /,
+      /^error unexpected_error method=POST path=\/saeckel\/data\/operations\/\d+ error="refused for the test" /,
     );
     for (const secret of [
       '7 777',
@@ -1252,14 +1286,7 @@ describe('Säckel in the court', () => {
     const owner = await person('owner', { admin: true });
     const anna = await person('anna');
     const hers = await makePouch('Анины деньги', anna.cookie);
-    const spent = await post(
-      `${hers}/expense`,
-      { amount: '100', date: '', note: 'её' },
-      anna.cookie,
-    );
-    const record = Number(
-      new URL(spent.headers.get('location')!, ORIGIN).searchParams.get('fresh'),
-    );
+    const record = await spendFrom(hers, { amount: '100', date: '', note: 'её' }, anna.cookie);
     const missing = await (await post('/saeckel/operations/99999/delete', {}, owner.cookie)).text();
     const res = await post(`/saeckel/operations/${record}/delete`, {}, owner.cookie);
     assert.equal(res.status, 404);
@@ -1274,13 +1301,10 @@ describe('Säckel in the court', () => {
     const lines = captureLog(t);
     const { token, cookie } = await person('anna');
     const pouch = await makePouch('Тайный мешок', cookie);
-    const spent = await post(
-      `${pouch}/expense`,
+    const record = await spendFrom(
+      pouch,
       { amount: '7 777,77', date: '05.10.2026', note: 'тайная заметка' },
       cookie,
-    );
-    const record = Number(
-      new URL(spent.headers.get('location')!, ORIGIN).searchParams.get('fresh'),
     );
     await saeckelPool.query(
       "CREATE FUNCTION refuse_for_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'refused for the test'; END $$",
@@ -1328,10 +1352,7 @@ describe('Säckel in the court', () => {
     assert.equal(await otherRecordedCurrency(saeckelPool, 'RUB'), null);
     const { cookie } = await person('anna');
     const pouch = await makePouch('Продукты', cookie);
-    assert.equal(
-      (await post(`${pouch}/expense`, { amount: '1', date: '', note: '' }, cookie)).status,
-      303,
-    );
+    await spendFrom(pouch, { amount: '1', date: '', note: '' }, cookie);
     // The court writes in RUB: RUB is the currency, EUR would change what every amount means.
     assert.equal(await otherRecordedCurrency(saeckelPool, 'RUB'), null);
     assert.equal(await otherRecordedCurrency(saeckelPool, 'EUR'), 'RUB');

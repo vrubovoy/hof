@@ -1,5 +1,7 @@
 // M13.9: where a page of Säckel opens. A page drawn for a refused form opens at the field refused
 // first — it alone has `autofocus`, so the browser focuses it and scrolls to it without a script.
+// M15.1: an expense and a record are refused by their JSON; their view focuses that field itself
+// (useRefusal in src/web/saeckel.tsx).
 // The way back of a pouch and of a record leads to that pouch or record in its list (an anchor),
 // a quarter of the window down. In a low window of a computer the scene is lower. Database:
 // hof_test as hof_saeckel.
@@ -22,17 +24,6 @@ const focused = (page: string) =>
   );
 
 describe('a refused form opens at its first refused field', () => {
-  test('an expense: two fields refused, the amount first', async () => {
-    const food = await addPouch(1, 'Продукты');
-    const res = await post(
-      `/saeckel/pouches/${food}/expense`,
-      { amount: 'x', date: '31.02.2026', note: '' },
-      'anna',
-    );
-    assert.equal(res.status, 400);
-    assert.deepEqual(focused(await res.text()), ['amount']);
-  });
-
   test('«Переложить»: no pouch chosen and a wrong amount — «Из мешка» first', async () => {
     await addPouch(1, 'Продукты');
     const res = await post(
@@ -42,18 +33,6 @@ describe('a refused form opens at its first refused field', () => {
     );
     assert.equal(res.status, 400);
     assert.deepEqual(focused(await res.text()), ['from']);
-  });
-
-  test('a record: its amount', async () => {
-    const food = await addPouch(1, 'Продукты');
-    const id = await addOperation(1, 'assign', 100, { to: food });
-    const res = await post(
-      `/saeckel/operations/${id}`,
-      { to: String(food), amount: 'x', date: '05.10.2026', note: '' },
-      'anna',
-    );
-    assert.equal(res.status, 400);
-    assert.deepEqual(focused(await res.text()), ['amount']);
   });
 
   test('«Разложить»: two rows refused, the first of the list', async () => {
@@ -118,12 +97,13 @@ describe('the way back leads to the pouch or the record in its list', () => {
     assert.ok(history.includes(`<tr id="op-${id}">`));
     const page = await (await get(`/saeckel/operations/${id}?page=2`, 'anna')).text();
     assert.equal(wayBack(page), `/saeckel/history?page=2#op-${id} Летопись`);
+    // M15.1: «Сохранить» of the view answers with the way back.
     const saved = await post(
-      `/saeckel/operations/${id}`,
+      `/saeckel/data/operations/${id}`,
       { page: '2', to: String(food), amount: '2', date: '05.10.2026', note: '' },
       'anna',
     );
-    assert.equal(saved.headers.get('location'), `/saeckel/history?page=2#op-${id}`);
+    assert.deepEqual(await saved.json(), { back: `/saeckel/history?page=2#op-${id}` });
     const deleted = await post(`/saeckel/operations/${id}/delete`, { page: '2' }, 'anna');
     assert.equal(deleted.headers.get('location'), '/saeckel/history?page=2');
   });

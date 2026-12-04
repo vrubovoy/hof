@@ -396,12 +396,14 @@ async function pouch(id: number) {
 
 // The signs a page offers, in order, and the ones chosen.
 function signs(page: string) {
-  const radios = [
-    ...page.matchAll(/<input\s+type="radio"\s+name="icon"\s+value="([^"]*)"\s*(checked)?/g),
-  ];
+  // Prototype B of M14: React writes checked before value.
+  const radios = [...page.matchAll(/<input\s+type="radio"\s+name="icon"[^>]*>/g)].map(([tag]) => ({
+    value: /value="([^"]*)"/.exec(tag)![1]!,
+    checked: /\schecked[\s/>]/.test(tag),
+  }));
   return {
-    offered: radios.map((m) => m[1]!),
-    checked: radios.filter((m) => m[2] !== undefined).map((m) => m[1]!),
+    offered: radios.map((radio) => radio.value),
+    checked: radios.filter((radio) => radio.checked).map((radio) => radio.value),
   };
 }
 
@@ -717,8 +719,9 @@ describe('Изменить мешок', () => {
 
 // M5.3: records, balances and expenses.
 
+// «Записать трату» of the view of a pouch (M15.1: JSON only; its own tests: expense-json.test.ts).
 function spend(id: number | string, fields: Record<string, string>, who = 'anna') {
-  return post(`/saeckel/pouches/${id}/expense`, fields, who);
+  return post(`/saeckel/data/pouches/${id}/expense`, fields, who);
 }
 
 const ARCHIVED = 'Мешок в Кладовой: траты в нём не записываются.';
@@ -818,7 +821,7 @@ describe('the page of a pouch: balance, form, expenses', () => {
     const flat = page.replace(/\s+/g, ' ');
     for (const text of [
       '<h2 class="title t-3 visually-hidden-phone">Записать трату</h2>',
-      `<form class="expense" method="post" action="/saeckel/pouches/${id}/expense" data-fx="expense" >`,
+      `<form class="expense" method="post" action="/saeckel/data/pouches/${id}/expense" data-fx="expense">`,
       '<label for="amount">Сумма, ₽</label>',
       'inputmode="decimal"',
       '<label for="date">Дата</label>',
@@ -912,273 +915,6 @@ describe('the page of a pouch: balance, form, expenses', () => {
   });
 });
 
-describe('Записать трату', () => {
-  test('written for the one signed in: 303 with fresh, then the new balance and the row', async () => {
-    const id = await addPouch(1, 'Продукты');
-    const res = await spend(id, { amount: '1 240,50', date: '05.10.2026', note: '  овощи  ' });
-    assert.equal(res.status, 303);
-    const [record] = await operations();
-    assert.ok(record);
-    assert.equal(res.headers.get('location'), `/saeckel/pouches/${id}?fresh=${record.id}`);
-    assert.deepEqual(record, {
-      id: record.id,
-      user_id: 1,
-      kind: 'expense',
-      amount: '124050',
-      currency: 'RUB',
-      from_pouch_id: id,
-      to_pouch_id: null,
-      date: '2026-10-05',
-      note: 'овощи',
-    });
-    const page = await (await get(res.headers.get('location')!, 'anna')).text();
-    assert.equal(balanceOn(page), '−1 240,50 ₽');
-    assert.deepEqual(movementLines(page, true), ['05.10 · Трата · овощи · −1 240,50 ₽']);
-    const list = await (await get('/saeckel/', 'anna')).text();
-    assert.deepEqual(pouchLines(list), [
-      `<a href="/saeckel/pouches/${id}">Продукты</a> · −1 240,50 ₽ · в долгу`,
-    ]);
-  });
-
-  test('amounts are stored as exact hundredths, even where a float would not be exact', async () => {
-    const id = await addPouch(1, 'Продукты');
-    for (const amount of ['0,29', '1,15', '0,57']) {
-      assert.equal((await spend(id, { amount, date: '', note: '' })).status, 303, amount);
-    }
-    assert.deepEqual(
-      (await operations()).map((row) => row.amount),
-      ['29', '115', '57'],
-    );
-    const page = await (await get(`/saeckel/pouches/${id}`, 'anna')).text();
-    assert.equal(balanceOn(page), '−2,01 ₽');
-  });
-
-  test('no date means today in the time zone of the court; ISO is accepted too', async () => {
-    const id = await addPouch(1, 'Продукты');
-    assert.equal((await spend(id, { amount: '1', date: '', note: '' })).status, 303);
-    assert.equal((await spend(id, { amount: '1', date: '2026-01-31', note: '' })).status, 303);
-    assert.deepEqual(
-      (await operations()).map((row) => row.date),
-      [today('Europe/Moscow', new Date()), '2026-01-31'],
-    );
-  });
-
-  test('other fields of the form change nothing: the user, the kind, the currency, the pouches', async () => {
-    const id = await addPouch(1, 'Продукты');
-    const other = await addPouch(1, 'Квартира');
-    const his = await addPouch(2, 'Продукты');
-    const res = await spend(id, {
-      amount: '5',
-      date: '05.10.2026',
-      note: '',
-      user_id: '2',
-      kind: 'income',
-      currency: 'EUR',
-      from_pouch_id: String(his),
-      to_pouch_id: String(other),
-    });
-    assert.equal(res.status, 303);
-    const [record] = await operations();
-    assert.equal(record!.user_id, 1);
-    assert.equal(record!.kind, 'expense');
-    assert.equal(record!.currency, 'RUB');
-    assert.equal(record!.from_pouch_id, id);
-    assert.equal(record!.to_pouch_id, null);
-  });
-
-  const refusals: [string, Record<string, string>, Record<string, string>][] = [
-    [
-      'an amount of the wrong form',
-      { amount: '1,2,3' },
-      { amount: 'Сумма — число, например 1 240,50.' },
-    ],
-    ['no amount', { amount: '' }, { amount: 'Сумма — число, например 1 240,50.' }],
-    ['a zero amount', { amount: '0,00' }, { amount: 'Сумма должна быть больше нуля.' }],
-    [
-      'a too big amount',
-      { amount: '1 000 000 000,01' },
-      { amount: 'Сумма — не больше 1 000 000 000,00.' },
-    ],
-    [
-      'a day that does not exist',
-      { date: '31.02.2026' },
-      { date: 'Дата — ДД.ММ.ГГГГ, не раньше 01.01.2000 и не дальше года вперёд.' },
-    ],
-    [
-      'a date too far back',
-      { date: '31.12.1999' },
-      { date: 'Дата — ДД.ММ.ГГГГ, не раньше 01.01.2000 и не дальше года вперёд.' },
-    ],
-    [
-      'a note too long',
-      { note: 'я'.repeat(201) },
-      { note: 'Заметка — до 200 символов, одной строкой.' },
-    ],
-    [
-      'a note of two lines',
-      { note: 'раз\nдва' },
-      { note: 'Заметка — до 200 символов, одной строкой.' },
-    ],
-    [
-      'every field wrong',
-      { amount: '-5', date: 'вчера', note: 'a\u0000' },
-      {
-        amount: 'Сумма — число, например 1 240,50.',
-        date: 'Дата — ДД.ММ.ГГГГ, не раньше 01.01.2000 и не дальше года вперёд.',
-        note: 'Заметка — до 200 символов, одной строкой.',
-      },
-    ],
-  ];
-  for (const [name, wrong, errors] of refusals) {
-    test(`${name}: 400, the error under its field, what was typed kept, nothing written`, async () => {
-      const id = await addPouch(1, 'Продукты');
-      const fields = { amount: '1 240,50', date: '05.10.2026', note: 'овощи', ...wrong };
-      const res = await spend(id, fields);
-      assert.equal(res.status, 400);
-      const page = await res.text();
-      for (const field of ['amount', 'date', 'note']) {
-        const error = errors[field];
-        if (error === undefined) {
-          assert.ok(!page.includes(`id="${field}-error"`), field);
-        } else {
-          assert.ok(page.includes(`<p id="${field}-error" class="err-text">${error}</p>`), field);
-          assert.match(page, new RegExp(`name="${field}"[^>]*aria-invalid="true"`), field);
-        }
-        const typed = fields[field as keyof typeof fields];
-        assert.ok(page.includes(`value="${typed}"`), `${field} kept`);
-      }
-      assert.equal(balanceOn(page), '0,00 ₽');
-      assert.deepEqual(await operations(), []);
-    });
-  }
-
-  test('somebody else’s, a missing or a wrong pouch: the same 404, nothing written', async () => {
-    const his = await addPouch(2, 'Продукты');
-    const missing = await (await spend(99, { amount: '1' })).text();
-    for (const id of [String(his), '99', '0', '01', 'abc', '2147483648']) {
-      const res = await spend(id, { amount: '1', date: '', note: '' });
-      assert.equal(res.status, 404, id);
-      assert.equal(await res.text(), missing, id);
-    }
-    assert.deepEqual(await operations(), []);
-  });
-
-  test('a pouch in the storeroom takes no expense: 400, nothing written', async () => {
-    const id = await addPouch(1, 'Старый', true);
-    const res = await spend(id, { amount: '1', date: '', note: '' });
-    assert.equal(res.status, 400);
-    const page = await res.text();
-    assert.ok(page.includes(`<p id="refusal" class="note note-error">${ARCHIVED}</p>`));
-    assert.ok(!page.includes('/expense"'));
-    assert.deepEqual(await operations(), []);
-    await assertNothingHeld(id);
-  });
-
-  test('without a session: /login, nothing written', async () => {
-    const id = await addPouch(1, 'Продукты');
-    const res = await post(
-      `/saeckel/pouches/${id}/expense`,
-      { amount: '1' },
-      undefined,
-      appWithoutDatabase,
-    );
-    assert.equal(res.status, 303);
-    assert.equal(res.headers.get('location'), '/login');
-    assert.deepEqual(await operations(), []);
-  });
-
-  test('two expenses at once: both wait for the row of the pouch, both are written', async () => {
-    const id = await addPouch(1, 'Продукты');
-    const rival = await pool.connect();
-    try {
-      await rival.query('BEGIN');
-      await rival.query('SELECT 1 FROM pouches WHERE id = $1 FOR UPDATE', [id]);
-      const first = spend(id, { amount: '100', date: '05.10.2026', note: 'раз' });
-      const second = spend(id, { amount: '0,50', date: '05.10.2026', note: 'два' });
-      // Both lock the row of the pouch before they write, so both wait for the rival.
-      const waiting = await waitingQueries(2);
-      for (const query of waiting) {
-        assert.match(
-          query,
-          /^SELECT is_archived FROM pouches WHERE id = \$1 AND user_id = \$2 FOR UPDATE/,
-        );
-      }
-      await rival.query('COMMIT');
-      assert.equal((await first).status, 303);
-      assert.equal((await second).status, 303);
-    } finally {
-      rival.release();
-    }
-    assert.deepEqual((await operations()).map((row) => row.amount).sort(), ['10000', '50']);
-    const page = await (await get(`/saeckel/pouches/${id}`, 'anna')).text();
-    assert.equal(balanceOn(page), '−100,50 ₽');
-  });
-
-  test('the pouch goes into the storeroom while the expense waits: the lock sees it, 400', async () => {
-    const id = await addPouch(1, 'Продукты');
-    const rival = await pool.connect();
-    try {
-      await rival.query('BEGIN');
-      await rival.query('UPDATE pouches SET is_archived = true WHERE id = $1', [id]);
-      // The page was open: the look-up still sees the pouch as it was; the lock waits.
-      const pending = spend(id, { amount: '1', date: '', note: '' });
-      const [query] = await waitingQueries(1);
-      assert.match(query!, /FOR UPDATE/);
-      await rival.query('COMMIT');
-      const res = await pending;
-      assert.equal(res.status, 400);
-      assert.ok((await res.text()).includes(ARCHIVED));
-    } finally {
-      rival.release();
-    }
-    assert.deepEqual(await operations(), []);
-  });
-
-  test('the INSERT fails: ROLLBACK, nothing written, the client back, the row free', async (t: TestContext) => {
-    t.mock.method(console, 'error', () => undefined);
-    const id = await addPouch(1, 'Продукты');
-    await pool.query(
-      "CREATE FUNCTION refuse_for_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'refused for the test'; END $$",
-    );
-    await pool.query(
-      'CREATE TRIGGER operations_no_insert BEFORE INSERT ON operations FOR EACH ROW EXECUTE FUNCTION refuse_for_test()',
-    );
-    try {
-      const res = await spend(id, { amount: '7 777,77', date: '', note: 'тайная заметка' });
-      assert.equal(res.status, 500);
-      await assertNothingHeld(id);
-    } finally {
-      await pool.query('DROP TRIGGER IF EXISTS operations_no_insert ON operations');
-      await pool.query('DROP FUNCTION IF EXISTS refuse_for_test()');
-    }
-    assert.deepEqual(await operations(), []);
-    // The same expense goes through once the database lets it.
-    assert.equal((await spend(id, { amount: '7 777,77', date: '', note: '' })).status, 303);
-  });
-
-  test('the COMMIT fails: 500, no redirect to a record that does not exist', async (t: TestContext) => {
-    t.mock.method(console, 'error', () => undefined);
-    const id = await addPouch(1, 'Продукты');
-    // A deferred trigger runs at COMMIT, after the INSERT went through.
-    await pool.query(
-      "CREATE FUNCTION refuse_for_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'refused for the test'; END $$",
-    );
-    await pool.query(
-      'CREATE CONSTRAINT TRIGGER operations_refuse_at_commit AFTER INSERT ON operations DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION refuse_for_test()',
-    );
-    try {
-      const res = await spend(id, { amount: '1', date: '', note: '' });
-      assert.equal(res.status, 500);
-      assert.equal(res.headers.get('location'), null);
-      await assertNothingHeld(id);
-    } finally {
-      await pool.query('DROP TRIGGER IF EXISTS operations_refuse_at_commit ON operations');
-      await pool.query('DROP FUNCTION IF EXISTS refuse_for_test()');
-    }
-    assert.deepEqual(await operations(), []);
-  });
-});
-
 // M5.4: the storeroom.
 
 function archive(id: number | string, who = 'anna') {
@@ -1220,12 +956,12 @@ describe('Кладовая on Мешки', () => {
     const page = fold(await (await get('/saeckel/', 'anna')).text());
     assert.deepEqual(listItems(page), [`<a href="/saeckel/pouches/${active}">Продукты</a>`]);
     const storeroom = page.split('<details class="storeroom">')[1]!;
-    assert.ok(storeroom.startsWith(' <summary>Кладовая (2)</summary>'));
+    assert.ok(storeroom.trimStart().startsWith('<summary>Кладовая (2)</summary>'));
     assert.deepEqual(
       [...storeroom.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]!.trim()),
       [apples, oranges].map(
         (id) =>
-          `<a class="stored" href="/saeckel/pouches/${id}" ><img src="${saeckelStatic.url('img/icon-pouch.webp')}" alt="" draggable="false" /><span>${id === apples ? 'Яблоки' : 'Апельсины'}</span></a > <form method="post" action="/saeckel/pouches/${id}/restore"> <button type="submit" class="btn">Вернуть</button> </form>`,
+          `<a class="stored" href="/saeckel/pouches/${id}"><img src="${saeckelStatic.url('img/icon-pouch.webp')}" alt="" draggable="false" /><span>${id === apples ? 'Яблоки' : 'Апельсины'}</span></a><form method="post" action="/saeckel/pouches/${id}/restore"><button type="submit" class="btn">Вернуть</button></form>`,
       ),
     );
     assert.ok(!page.includes('Старый Бориса'));
@@ -1449,9 +1185,7 @@ describe('В кладовую', () => {
     }
     assert.equal(archived.status, 303);
     assert.equal(spent.status, 400);
-    const page = await spent.text();
-    assert.ok(page.includes(`<p id="refusal" class="note note-error">${ARCHIVED}</p>`));
-    assert.ok(!page.includes('/expense"'));
+    assert.deepEqual(await spent.json(), { refusal: ARCHIVED });
     assert.deepEqual(await operations(), []);
     assert.equal(await isArchived(id), true);
     await assertNothingHeld(id);
@@ -1659,25 +1393,8 @@ describe('a form of an expense opened before the storeroom', () => {
     ]) {
       const res = await spend(id, fields);
       assert.equal(res.status, 400);
-      const page = fold(await res.text());
-      assert.ok(
-        page.includes(`<p id="refusal" class="note note-error">${ARCHIVED}</p>`),
-        fields.amount,
-      );
-      // Its page as a pouch in the storeroom: the balance, the expenses, «Вернуть».
-      assert.equal(balanceOn(page), '−1,00 ₽');
-      assert.deepEqual(movementLines(page), ['05.10 · Трата · −1,00 ₽']);
-      assert.ok(
-        page.includes(
-          `<form class="restore" method="post" action="/saeckel/pouches/${id}/restore">`,
-        ),
-      );
-      // No form, so no fields, no errors of fields and nothing of what was typed.
-      assert.ok(!page.includes('/expense"'));
-      assert.ok(!page.includes('<input'));
-      assert.doesNotMatch(page, /id="\w+-error"/);
-      assert.ok(!page.includes('1,2,3'));
-      assert.ok(!page.includes('тайная'));
+      // Only why: no errors of fields, nothing of what was typed.
+      assert.deepEqual(await res.json(), { refusal: ARCHIVED }, fields.amount);
     }
     assert.equal((await operations()).length, 1);
     await assertNothingHeld(id);
@@ -1685,9 +1402,8 @@ describe('a form of an expense opened before the storeroom', () => {
 
   test('an active pouch keeps the errors under its fields', async () => {
     const id = await addPouch(1, 'Продукты');
-    const page = await (await spend(id, { amount: '1,2,3', date: '', note: '' })).text();
-    assert.ok(page.includes('<p id="amount-error" class="err-text">'));
-    assert.ok(page.includes('value="1,2,3"'));
-    assert.ok(!page.includes('id="refusal"'));
+    const res = await spend(id, { amount: '1,2,3', date: '', note: '' });
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { errors: { amount: 'Сумма — число, например 1 240,50.' } });
   });
 });

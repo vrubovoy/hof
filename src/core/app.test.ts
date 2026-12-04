@@ -4,6 +4,8 @@
 // first-run gate and the Core routes. Database: hof_test as hof_core; the first-run state is the
 // real one, its key read from the log.
 
+import type { CourtData } from './data.ts';
+import { drawn } from '../draw.ts';
 import assert from 'node:assert/strict';
 import { createHook } from 'node:async_hooks';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -65,8 +67,10 @@ async function boot(t: TestContext) {
   };
 }
 
-function get(app: App, path: string, headers: Record<string, string> = {}) {
-  return app.request(path, { headers: { host: HOST, ...headers } });
+// Prototype B of M14: the courtyard answers with a shell; drawn as the browser shows it
+// (src/draw.ts).
+async function get(app: App, path: string, headers: Record<string, string> = {}) {
+  return drawn(path, await app.request(path, { headers: { host: HOST, ...headers } }));
 }
 
 function post(app: App, path: string, fields: Record<string, string>, headers = {}) {
@@ -2775,6 +2779,68 @@ describe('log audit, M4', () => {
 // no script, nothing from another site; every file they name is served from /static/, and every
 // file of the static folder is named by them (the licence of the font aside). The next pages of
 // M8 join the list as they are drawn.
+// Prototype B of M14 (Issue #167): the JSON read of the courtyard for its React view, and the
+// data the shell of / embeds.
+describe('the courtyard as data', () => {
+  const raw = (app: App, path: string, headers: Record<string, string> = {}) =>
+    app.request(path, { headers: { host: HOST, ...headers } });
+
+  test('without a session: 401, no-store, never the redirect a page gets', async (t) => {
+    const { app } = await found(t);
+    const res = await raw(app, '/data/court');
+    assert.equal(res.status, 401);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.equal(res.headers.get('location'), null);
+    assert.deepEqual(await res.json(), { error: 'session' });
+  });
+
+  test('the administrator alone; anyone else: who, the services, the bundle and the stylesheet', async (t) => {
+    const { app, cookie } = await found(t);
+    const owner = await raw(app, '/data/court', { cookie });
+    assert.equal(owner.status, 200);
+    assert.equal(owner.headers.get('cache-control'), 'no-store');
+    assert.equal(owner.headers.get('hof-bundle'), coreStatic.url('build/app.js'));
+    assert.equal(owner.headers.get('hof-css'), coreStatic.url('hof.css'));
+    const data = (await owner.json()) as CourtData;
+    assert.deepEqual(data.user, { label: 'owner · хозяин', isAdmin: true });
+    assert.equal(data.alone, true);
+    assert.deepEqual(
+      data.services.map(({ name, path }) => [name, path]),
+      [['Säckel', '/saeckel/']],
+    );
+    const anna = `__Host-hof=${await addSession(await addUser('anna'))}`;
+    const hers = (await (await raw(app, '/data/court', { cookie: anna })).json()) as CourtData;
+    assert.deepEqual(hers.user, { label: 'anna', isAdmin: false });
+    assert.equal(hers.alone, false);
+    const again = (await (await raw(app, '/data/court', { cookie })).json()) as CourtData;
+    assert.equal(again.alone, false);
+  });
+
+  test('the shell of / embeds the data of /data/court', async (t) => {
+    const { app, cookie } = await found(t);
+    const page = await (await raw(app, '/', { cookie })).text();
+    const data = /<script type="application\/json" id="hof-data">([^<]*)<\/script>/.exec(page);
+    assert.ok(data !== null);
+    assert.deepEqual(
+      JSON.parse(data[1]!),
+      await (await raw(app, '/data/court', { cookie })).json(),
+    );
+  });
+
+  // M14.6 (Q28): the bundle draws the banner, so its cloth and roll are asked for at once — on a
+  // computer only, where the banner is.
+  test('the shell of / preloads the cloth and the roll of the banner on a computer', async (t) => {
+    const { app, cookie } = await found(t);
+    const page = await (await raw(app, '/', { cookie })).text();
+    for (const file of ['img/menu-banner.webp', 'img/banner-roll.webp']) {
+      const link = new RegExp(
+        `<link\\s+rel="preload"\\s+as="image"\\s+href="${coreStatic.url(file).replace(/[.?]/g, '\\$&')}"\\s+media="\\(min-width: 1024px\\)"\\s*/>`,
+      );
+      assert.match(page, link, file);
+    }
+  });
+});
+
 describe('the shell and the courtyard', () => {
   // The links of each part of a page: the banner, the bar of the phone, the signs on the map and
   // the signs in the list under it.
@@ -3008,17 +3074,21 @@ describe('the look of Hof: pages, CSS and static files', () => {
 
   // §6: every page has the two scripts of the effects in <head> — the one before the first
   // paint, then the module — and no other script, no inline code and no handler attribute.
+  // Prototype B of M14: the shell of the courtyard names the bundle of the React views too, and
+  // carries the data of its view (src/embed.ts), which is no script to run.
   function assertScripts(page: string, name: string) {
     const scripts = [...page.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map((m) => m[0]);
+    const shell = page.includes('<script type="application/json" id="hof-data">');
     assert.deepEqual(
-      scripts,
+      scripts.filter((script) => !script.startsWith('<script type="application/json"')),
       [
         `<script src="${asset('fx-head.js')}"></script>`,
         `<script type="module" src="${asset('fx.js')}"></script>`,
+        ...(shell ? [`<script type="module" src="${asset('build/app.js')}"></script>`] : []),
       ],
       name,
     );
-    assert.equal((page.match(/<script/g) ?? []).length, 2, name);
+    assert.equal((page.match(/<script/g) ?? []).length, shell ? 4 : 2, name);
     assert.ok(page.indexOf('<script type="module"') < page.indexOf('</head>'), name);
     assert.doesNotMatch(page, /\son[a-z]+=/i, name);
   }
@@ -3358,7 +3428,9 @@ describe('the look of Hof: pages, CSS and static files', () => {
     ]);
     for (const file of folderFiles()) {
       assert.equal((await get(app, `/static/${file}`)).status, 200, file);
+      // The licences of the packages in the bundle of the React views (prototype B of M14) too.
       if (file === 'fonts/OFL.txt' || file === 'sounds/LICENSE.txt') continue;
+      if (file === 'build/app.js.LEGAL.txt') continue;
       assert.ok(named.has(`/static/${file}`), `nothing names ${file}`);
     }
   });

@@ -1,0 +1,44 @@
+--- _reserve/m14.4/tool/measure.ts	2026-11-30 09:12:10
++++ _reserve/m14.6/tool/measure.ts	2026-12-02 15:00:08
+@@ -223,8 +223,13 @@
+ const SETTLE_MS = 15_000;
+ // The music part waits for the music to play again after a step, at most so long.
+ const MUSIC_BACK_MS = 15_000;
+-const MEMORY_CYCLES = 50;
+-const MEMORY_AT = [0, 1, 10, 25, 50];
++// M14.6, the study of memory (a copy of 26e893a): the number of rounds, the rounds counted, the
++// rounds with a heap snapshot and whether the Network domain is on — from the environment.
++const MEMORY_CYCLES = Number(process.env.HOF_MEMORY_CYCLES ?? 50);
++const MEMORY_AT = (process.env.HOF_MEMORY_AT ?? '0,1,10,25,50').split(',').map(Number);
++const SNAPSHOT_AT = (process.env.HOF_SNAPSHOT_AT ?? '').split(',').filter(Boolean).map(Number);
++const SNAPSHOT_DIR = process.env.HOF_SNAPSHOT_DIR ?? '.';
++const NETWORK = process.env.HOF_NETWORK !== 'off';
+ const FRAME_MS_MAX = 25;
+ 
+ export const CHROME_FLAGS = [
+@@ -668,7 +673,7 @@
+   try {
+     record(tab);
+     await chrome.send('Page.enable');
+-    await chrome.send('Network.enable');
++    if (NETWORK) await chrome.send('Network.enable');
+     await chrome.send('Runtime.enable');
+     await chrome.send('Runtime.addBinding', { name: 'hofMeasure' });
+     await chrome.send('Page.addScriptToEvaluateOnNewDocument', { source: PROBE });
+@@ -1227,6 +1232,16 @@
+       listeners: dom.jsEventListeners,
+       heapKb: heap.usedSize / 1024,
+     });
++    if (SNAPSHOT_AT.includes(cycle)) {
++      const chunks: string[] = [];
++      const listener = (method: string, params: Record<string, unknown>) => {
++        if (method === 'HeapProfiler.addHeapSnapshotChunk') chunks.push(params.chunk as string);
++      };
++      tab.chrome.listeners.add(listener);
++      await tab.chrome.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
++      tab.chrome.listeners.delete(listener);
++      writeFileSync(join(SNAPSHOT_DIR, `round-${cycle}.heapsnapshot`), chunks.join(''));
++    }
+   };
+   try {
+     for (const path of WARM) await open(tab, context.origin + path);

@@ -3072,3 +3072,40 @@ button.place {
 .reveal [data-reveal]:not(.shown) {
   visibility: hidden;
 }
+
+/* ARCHITECTURE.md 13.7: the note of a view without JavaScript (src/note.ts). The one inside #app
+   waits 3 s, so that a bundle on its way replaces it unseen; with scripts off <noscript> holds
+   the note as markup, it is shown, and the one in #app is not */
+.view-note {
+  max-width: 34rem;
+  margin: 12vh auto 0;
+  text-align: center;
+}
+
+.view-note-picture {
+  display: block;
+  width: 14rem;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 1rem;
+  /* the white paper of the picture is printed onto the paper of the page, as with a vignette */
+  mix-blend-mode: multiply;
+}
+
+.view-note form {
+  margin-top: 1.25rem;
+}
+
+#app > .view-note {
+  animation: view-note-late 0s 3s both;
+}
+
+@keyframes view-note-late {
+  from {
+    visibility: hidden;
+  }
+}
+
+body:has(> noscript > .view-note) #app > .view-note {
+  display: none;
+}

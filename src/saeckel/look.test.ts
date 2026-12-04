@@ -12,11 +12,13 @@ import { join } from 'node:path';
 import { after, before, beforeEach, describe, test, type TestContext } from 'node:test';
 import { Hono } from 'hono';
 import type { PoolClient } from 'pg';
+import { drawEntryFields } from '../draw.ts';
 import { migrate } from '../migrate.ts';
 import { saeckelStatic } from './app.ts';
 import {
   addOperation,
   addPouch,
+  app,
   assignRows,
   CORE_SCRIPTS,
   currentTab,
@@ -136,8 +138,8 @@ async function addIncomes(count: number): Promise<void> {
 // filled in to cover a debt, refused field by field, row by row and as a whole; a pouch, one in
 // the storeroom, the forms of a pouch with and without an error; «Летопись» empty, with records,
 // by a pouch — active, in the storeroom, without records — past the last page and three pages of
-// 120; a record of each kind to change, refused, and one of the storeroom to read, also when a
-// change or a deletion is sent anyway.
+// 120; a record of each kind to change, and one of the storeroom to read. M15.1: an expense and a
+// record are refused by their JSON; the view draws the errors (the tests of the fields below).
 async function drawnPages(): Promise<[string, number, string][]> {
   const pages: [string, number, string][] = [];
   const add = async (name: string, res: Response | Promise<Response>) => {
@@ -156,7 +158,6 @@ async function drawnPages(): Promise<[string, number, string][]> {
   const food = ids['Продукты']!;
   await add('Мешки', get('/saeckel/', 'anna'));
   await add('a pouch', get(`/saeckel/pouches/${food}?fresh=2`, 'anna'));
-  await add('a refused expense', post(`/saeckel/pouches/${food}/expense`, { amount: '0' }, 'anna'));
   await add('a pouch in the storeroom', get('/saeckel/pouches/5', 'anna'));
   await add('a new pouch', get('/saeckel/pouches/new', 'anna'));
   await add('a refused new pouch', post('/saeckel/pouches/new', { name: '' }, 'anna'));
@@ -172,10 +173,6 @@ async function drawnPages(): Promise<[string, number, string][]> {
     post(`/saeckel/pouches/${food}/edit`, { name: 'Продукты', icon: 'dragon' }, 'anna'),
   );
   await add('a pouch in debt', get(`/saeckel/pouches/${ids['Транспорт']}`, 'anna'));
-  await add(
-    'a refused expense of every field',
-    post(`/saeckel/pouches/${food}/expense`, { amount: 'x', date: 'x', note: 'a\u0001b' }, 'anna'),
-  );
   // «Вернуть» refused: an active pouch has the name of the one in the storeroom.
   await addPouch(ANNA, 'подарки');
   await add('a refused return', post('/saeckel/pouches/5/restore', {}, 'anna'));
@@ -227,23 +224,7 @@ async function drawnPages(): Promise<[string, number, string][]> {
   await add('a record: laid out', get('/saeckel/operations/2', 'anna'));
   await add('a record', get('/saeckel/operations/3', 'anna'));
   await add('a record: a transfer', get(`/saeckel/operations/${moved}`, 'anna'));
-  await add(
-    'a refused record of every field',
-    post('/saeckel/operations/3', { from: '', amount: 'x', date: 'x', note: 'a\u0001b' }, 'anna'),
-  );
-  await add(
-    'a refused transfer of one pouch',
-    post(`/saeckel/operations/${moved}`, { from: '1', to: '1', amount: '1' }, 'anna'),
-  );
   await add('a record of the storeroom', get(`/saeckel/operations/${stored}`, 'anna'));
-  await add(
-    'a refused change of the storeroom',
-    post(`/saeckel/operations/${stored}`, { amount: '1' }, 'anna'),
-  );
-  await add(
-    'a refused deletion of the storeroom',
-    post(`/saeckel/operations/${stored}/delete`, {}, 'anna'),
-  );
 
   // Every sign, an unknown one, the treasury below zero and a long sum.
   await pool.query('TRUNCATE operations, pouches RESTART IDENTITY');
@@ -295,9 +276,19 @@ describe('the pages of Säckel', () => {
       assert.doesNotMatch(page, /\sstyle=/, name);
       // The two scripts of the effects of Hof in <head>, the only addresses of Core (§2, §6), and
       // the scripts of Säckel; no other script, no inline code, no handler attribute.
+      // Prototype B of M14: a shell of a view names the bundle of the React views after them, and
+      // carries the data of its view (src/embed.ts), which is no script to run.
       const scripts = [...page.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map((m) => m[0]);
-      assert.deepEqual(scripts, SCRIPTS, name);
-      assert.equal((page.match(/<script/g) ?? []).length, SCRIPTS.length, name);
+      const shell = page.includes('<script type="application/json" id="hof-data">');
+      const expected = shell
+        ? [...SCRIPTS, `<script type="module" src="${CORE_SCRIPTS.app}"></script>`]
+        : SCRIPTS;
+      assert.deepEqual(
+        scripts.filter((script) => !script.startsWith('<script type="application/json"')),
+        expected,
+        name,
+      );
+      assert.equal((page.match(/<script/g) ?? []).length, expected.length + (shell ? 1 : 0), name);
       assert.ok(page.indexOf('<script type="module"') < page.indexOf('</head>'), name);
       assert.doesNotMatch(page, /\son[a-z]+=/i, name);
       assert.doesNotMatch(page, /https?:\/\//, name);
@@ -309,7 +300,11 @@ describe('the pages of Säckel', () => {
       }
       // Files only of the static folder of Säckel, never of Core's, but for the scripts above;
       // each with its version, kept by the browser without asking.
-      const own = SCRIPTS.slice(0, 2).reduce((rest, script) => rest.replace(script, ''), page);
+      const core = [
+        ...SCRIPTS.slice(0, 2),
+        `<script type="module" src="${CORE_SCRIPTS.app}"></script>`,
+      ];
+      const own = core.reduce((rest, script) => rest.replace(script, ''), page);
       for (const address of pageFiles(own)) {
         assert.match(
           address,
@@ -568,7 +563,7 @@ describe('the ways between pages', () => {
     const { pages } = await bookPages();
     // The acts of money fx.js of Hof knows (MONEY), by the address of the form.
     const ACTS: [RegExp, string][] = [
-      [/^\/saeckel\/pouches\/\d+\/expense$/, 'expense'],
+      [/^\/saeckel\/data\/pouches\/\d+\/expense$/, 'expense'],
       [/^\/saeckel\/income$/, 'income'],
       [/^\/saeckel\/assign$/, 'assign'],
       [/^\/saeckel\/transfer$/, 'transfer'],
@@ -807,7 +802,7 @@ describe('the first pouch on Мешки', () => {
     assert.ok(theirs < stored && stored < first && first < second);
     const expected = {
       name: 'Первый',
-      action: `/saeckel/pouches/${first}/expense`,
+      action: `/saeckel/data/pouches/${first}/expense`,
       row: `/saeckel/pouches/${first}`,
     };
     for (let n = 0; n < 3; n++) {
@@ -840,23 +835,24 @@ describe('the first pouch on Мешки', () => {
     assert.ok(empty.includes('<h2 class="title">Мешков пока нет</h2>'));
   });
 
-  test('its expense is the expense of the pouch page: the same form, 303 with fresh, the same row', async () => {
+  test('its expense is the expense of the pouch page: the same form, 201, the same row', async () => {
     const food = await addPouch(ANNA, 'Продукты');
     const fields = { amount: '1 240,50', date: '05.10.2026', note: 'овощи' };
     const fromList = openPouch(await (await get('/saeckel/', 'anna')).text()).action!;
+    assert.equal(fromList, `/saeckel/data/pouches/${food}/expense`);
     const ownPage = await (await get(`/saeckel/pouches/${food}`, 'anna')).text();
     assert.ok(
       fold(ownPage).includes(
-        `<form class="expense" method="post" action="${fromList}" data-fx="expense" >`,
+        `<form class="expense" method="post" action="${fromList}" data-fx="expense">`,
       ),
     );
     const written = [];
     for (let n = 0; n < 2; n++) {
       const res = await post(fromList, fields, 'anna');
-      assert.equal(res.status, 303);
+      assert.equal(res.status, 201);
       const [last] = (await operations()).slice(-1);
       const { id, ...record } = last!;
-      assert.equal(res.headers.get('location'), `/saeckel/pouches/${food}?fresh=${id}`);
+      assert.deepEqual(await res.json(), { id });
       written.push(record);
     }
     assert.deepEqual(written[0], written[1]);
@@ -907,9 +903,12 @@ describe('the page of a pouch', () => {
       [{ amount: '1', date: 'вчера', note: 'a\u0001b' }, ['date', 'note']],
       [{ amount: 'x', date: 'x', note: 'a\u0001b' }, ['amount', 'date', 'note']],
     ] as const) {
-      const res = await post(`/saeckel/pouches/${food}/expense`, fields, 'anna');
+      // M15.1: the JSON names the errors; the view draws its fields with them.
+      const res = await post(`/saeckel/data/pouches/${food}/expense`, fields, 'anna');
       assert.equal(res.status, 400);
-      const page = await res.text();
+      const { errors } = (await res.json()) as { errors: Record<string, string> };
+      assert.deepEqual(Object.keys(errors).sort(), [...wrong].sort());
+      const page = await drawEntryFields(fields, errors);
       assert.equal((page.match(/aria-invalid="true"/g) ?? []).length, wrong.length);
       for (const field of wrong) {
         assert.match(page, new RegExp(`<div class="field field-${field} err">`), field);
@@ -943,9 +942,15 @@ describe('the page of a pouch', () => {
 
   test('M13.3: a new pouch offers the 17 signs of Изменить, native radios in a plain form', async () => {
     const pick =
-      /<label class="icon-pick"> <input type="radio" name="icon" value="([^"]*)" ?(checked)? \/> <img src="([^"]*)"[^>]*alt="" draggable="false" \/> ([^<]*) <\/label>/g;
+      /<label class="icon-pick"> ?<input type="radio" name="icon" (checked )?value="([^"]*)" (checked )?\/> ?<img src="([^"]*)"[^>]*alt="" draggable="false" \/> ([^<]*) ?<\/label>/g;
+    // Prototype B of M14: the empty Мешки is a React view, which writes checked before value and no
+    // space between tags; «Новый мешок» is still the template of the server.
     const picks = (page: string) =>
-      [...page.matchAll(pick)].map(([, key, checked, src]) => [key, checked !== undefined, src]);
+      [...page.matchAll(pick)].map(([, before, key, after, src]) => [
+        key,
+        before !== undefined || after !== undefined,
+        src,
+      ]);
     const expected = SIGN_FILES.map(([key, file]) => [
       key,
       key === 'pouch',
@@ -964,7 +969,7 @@ describe('the page of a pouch', () => {
         )![1]!;
       assert.equal((form.match(/<input type="radio" name="icon"/g) ?? []).length, 17);
       assert.doesNotMatch(form, /tabindex|disabled|<script|onclick/);
-      assert.match(form, /<fieldset class="signs" ?> <legend>Знак мешка<\/legend>/);
+      assert.match(form, /<fieldset class="signs" ?> ?<legend>Знак мешка<\/legend>/);
     }
   });
 });
@@ -1178,7 +1183,7 @@ describe('Летопись and a record', () => {
       assert.deepEqual(
         links,
         [
-          `<a class="link-plain" href="/saeckel/operations/${id}" aria-label="Открыть запись" aria-describedby="op-${id}" >`,
+          `<a class="link-plain" href="/saeckel/operations/${id}" aria-label="Открыть запись" aria-describedby="op-${id}">`,
         ],
         id,
       );
@@ -1270,15 +1275,16 @@ describe('Летопись and a record', () => {
       assert.deepEqual(
         [...page.matchAll(/<form\b[^>]*>/g)].map(([form]) => form),
         [
-          `<form id="record" class="entry" method="post" action="/saeckel/operations/${id}">`,
+          `<form id="record" class="entry" method="post" action="/saeckel/data/operations/${id}">`,
           `<form method="post" action="/saeckel/operations/${id}/delete">`,
         ],
       );
       // Each form closes before the next one opens.
       assert.doesNotMatch(page, /<form\b(?:(?!<\/form>)[\s\S])*<form\b/);
+      // M14.5: a React view, without spaces between tags.
       assert.ok(
         fold(page).includes(
-          `<details class="delete"> <summary class="btn btn-danger">Удалить</summary> <form method="post" action="/saeckel/operations/${id}/delete"> <button type="submit" class="btn btn-danger">Удалить запись</button> </form> </details>`,
+          `<details class="delete"><summary class="btn btn-danger">Удалить</summary><form method="post" action="/saeckel/operations/${id}/delete"><button type="submit" class="btn btn-danger">Удалить запись</button></form></details>`,
         ),
       );
       // The form of the record has no button of its own: «Сохранить» stands beside «Удалить»
@@ -1293,28 +1299,17 @@ describe('Летопись and a record', () => {
     }
   });
 
-  test('a record refused: each wrong field and list red, its error under it; what was typed kept', async () => {
-    const ids = await prototypeBudget();
-    const spent = await post(
-      '/saeckel/operations/3',
-      { from: '', amount: 'x', date: 'x', note: 'a\u0001b' },
-      'anna',
-    );
+  test('a record refused: each wrong field red, its error under it; what was typed kept', async () => {
+    await prototypeBudget();
+    const fields = { from: '', amount: 'x', date: 'x', note: 'a\u0001b' };
+    const spent = await post('/saeckel/data/operations/3', fields, 'anna');
     assert.equal(spent.status, 400);
-    const page = await spent.text();
-    assertInvalid(page, ['from', 'amount', 'date', 'note'], 'an expense');
+    const { errors } = (await spent.json()) as { errors: Record<string, string> };
+    assert.deepEqual(Object.keys(errors).sort(), ['amount', 'date', 'from', 'note']);
+    // The fields of the view with those errors (the lists are drawn by the same fieldParts).
+    const page = await drawEntryFields(fields, errors);
+    assertInvalid(page, ['amount', 'date', 'note'], 'an expense');
     for (const value of ['x', 'a\u0001b']) assert.ok(page.includes(`value="${value}"`), value);
-    const moved = await addOperation(ANNA, 'transfer', 100, {
-      from: ids['Отпуск'],
-      to: ids['Транспорт'],
-    });
-    const same = await post(
-      `/saeckel/operations/${moved}`,
-      { from: String(ids['Отпуск']), to: String(ids['Отпуск']), amount: '1' },
-      'anna',
-    );
-    assert.equal(same.status, 400);
-    assertInvalid(await same.text(), ['to'], 'a transfer into the same pouch');
   });
 
   test('a record of a pouch in the storeroom: to read, also when a change or a deletion is sent anyway', async () => {
@@ -1323,23 +1318,32 @@ describe('Летопись and a record', () => {
     await pool.query('UPDATE pouches SET is_archived = true');
     const read = await get(`/saeckel/operations/${id}`, 'anna');
     const changed = await post(
-      `/saeckel/operations/${id}`,
+      `/saeckel/data/operations/${id}`,
       { amount: '1', from: String(old) },
       'anna',
     );
     const deleted = await post(`/saeckel/operations/${id}/delete`, {}, 'anna');
-    assert.deepEqual([read.status, changed.status, deleted.status], [200, 400, 400]);
+    assert.deepEqual([read.status, changed.status, deleted.status], [200, 400, 303]);
+    // M15.1: the change answers with the record to read — the data the view of its address
+    // draws; the deletion leads to that view.
+    const data: unknown = await (
+      await app.request(`/saeckel/data/operations/${id}`, { headers: { 'x-test-user': 'anna' } })
+    ).json();
+    assert.deepEqual(await changed.json(), { record: data });
+    assert.equal(deleted.headers.get('location'), `/saeckel/operations/${id}`);
     const page = await read.text();
-    for (const answer of [changed, deleted]) assert.equal(await answer.text(), page);
     const folded = fold(page);
-    assert.ok(
-      folded.includes(
-        `<p class="note note-error"> Мешок «<a class="link" href="/saeckel/pouches/${old}">Старый</a>» в Кладовой: запись с ним не исправляется и не удаляется. Сначала верните мешок. </p>`,
+    assert.match(
+      folded,
+      new RegExp(
+        `<p class="note note-error"> ?Мешок «<a class="link" href="/saeckel/pouches/${old}">Старый</a>» в Кладовой: запись с ним не исправляется и не удаляется. Сначала верните мешок. ?</p>`,
       ),
     );
     assert.deepEqual(
       [
-        ...folded.matchAll(/<div class="line[^"]*"> <dt>([^<]*)<\/dt> <dd>([^<]*)<\/dd> <\/div>/g),
+        ...folded.matchAll(
+          /<div class="line[^"]*"> ?<dt>([^<]*)<\/dt> ?<dd>([^<]*)<\/dd> ?<\/div>/g,
+        ),
       ].map(([, term, value]) => `${term}: ${value}`),
       ['Сумма: 1 240,50 ₽', 'Дата: 05.10.2026', 'Из мешка: Старый', 'Заметка: овощи'],
     );
@@ -1402,7 +1406,7 @@ describe('the decor of Säckel (M10.5)', () => {
     const page = fold(await (await get('/saeckel/', 'anna')).text());
     assert.ok(
       page.includes(
-        `<span class="vignette sniff" aria-hidden="true" ><img src="${asset('img/empty-saeckel.webp')}" alt="" draggable="false" /><span class="cat" data-poke="sniff" ></span ></span>`,
+        `<span class="vignette sniff" aria-hidden="true"><img src="${asset('img/empty-saeckel.webp')}" alt="" draggable="false" /><span class="cat" data-poke="sniff"></span></span>`,
       ),
     );
     assert.deepEqual(

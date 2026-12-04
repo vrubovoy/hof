@@ -1,6 +1,7 @@
 // M6.4 and M6.5: «Исправить запись», «Удалить запись» (ARCHITECTURE.md §4.1, §4.8, §5.4, §5.5). Database: hof_test as
 // hof_saeckel; who is signed in comes from the stand-in of test-helpers. Races are put in order
-// by real locks and pg_stat_activity, never by waiting a while.
+// by real locks and pg_stat_activity, never by waiting a while. M15.1: a record is changed only by
+// its view, through POST /saeckel/data/operations/:id (JSON); the deletion is still a form.
 
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -8,6 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { after, before, beforeEach, describe, test, type TestContext } from 'node:test';
 import type { PoolClient } from 'pg';
 import { migrate } from '../migrate.ts';
+import type { RecordAnswer, RecordData, RecordField } from './data.ts';
 import { dateForField, today } from './dates.ts';
 import {
   addOperation,
@@ -47,8 +49,27 @@ const ARCHIVE_LOCK = /^SELECT id, name, icon, is_archived FROM pouches WHERE id 
 
 const todayInCourt = () => today('Europe/Moscow', new Date());
 
+// «Сохранить» of the view of a record: 200 and the way back, 400 and why, 404, 401.
 function edit(id: number | string, fields: Record<string, string>, who = 'anna') {
-  return post(`/saeckel/operations/${id}`, { date: '', note: '', ...fields }, who);
+  return post(`/saeckel/data/operations/${id}`, { date: '', note: '', ...fields }, who);
+}
+const SAVED = 200;
+
+// A change refused for its fields and lists: the error of each.
+async function errorsOf(res: Response): Promise<Partial<Record<RecordField, string>>> {
+  assert.equal(res.status, 400);
+  const answer = (await res.json()) as RecordAnswer;
+  assert.ok('errors' in answer, JSON.stringify(answer));
+  return answer.errors;
+}
+
+// A change refused for a pouch of the record in the storeroom: the record to read.
+async function toRead(res: Response): Promise<RecordData> {
+  assert.equal(res.status, 400);
+  const answer = (await res.json()) as RecordAnswer;
+  assert.ok('record' in answer, JSON.stringify(answer));
+  assert.equal(answer.record.form, null);
+  return answer.record;
 }
 
 function archive(id: number, who = 'anna') {
@@ -155,7 +176,7 @@ describe('the page of a record', () => {
       assert.equal(wayBack(page), `/saeckel/history#op-${id} Летопись`, heading);
       for (const text of [
         `<h1 class="title t-2">${heading}</h1>`,
-        `<form id="record" class="entry" method="post" action="/saeckel/operations/${id}">`,
+        `<form id="record" class="entry" method="post" action="/saeckel/data/operations/${id}">`,
         '<label for="amount">Сумма, ₽</label>',
         '<p class="hint">Вид записи не меняется. Удаление попросит подтверждения.</p>',
         '<button type="submit" form="record" class="btn btn-ochre">Сохранить</button>',
@@ -179,19 +200,20 @@ describe('the page of a record', () => {
     await pool.query('UPDATE pouches SET is_archived = true WHERE id = ANY($1)', [[old, older]]);
     const one = fold(await (await get(`/saeckel/operations/${spent}`, 'anna')).text());
     assert.ok(!one.includes('<form'));
+    // M14.5: a React view, without spaces between tags.
     assert.ok(
       one.includes(
-        `<p class="note note-error"> Мешок «<a class="link" href="/saeckel/pouches/${old}">Старый</a>» в Кладовой:`,
+        `<p class="note note-error">Мешок «<a class="link" href="/saeckel/pouches/${old}">Старый</a>» в Кладовой:`,
       ),
     );
-    assert.ok(one.includes('исправляется и не удаляется. Сначала верните мешок. </p>'));
+    assert.ok(one.includes('исправляется и не удаляется. Сначала верните мешок.</p>'));
     const two = await (await get(`/saeckel/operations/${moved}`, 'anna')).text();
     assert.equal((two.match(/в Кладовой: запись с ним не/g) ?? []).length, 2);
     for (const id of [kept, income]) {
       const page = await (await get(`/saeckel/operations/${id}`, 'anna')).text();
       assert.ok(
         page.includes(
-          `<form id="record" class="entry" method="post" action="/saeckel/operations/${id}">`,
+          `<form id="record" class="entry" method="post" action="/saeckel/data/operations/${id}">`,
         ),
         String(id),
       );
@@ -203,13 +225,12 @@ describe('the page of a record', () => {
     const hisRecord = await addOperation(2, 'expense', 100, { from: his });
     const missing = await (await get('/saeckel/operations/99999', 'anna')).text();
     for (const value of [String(hisRecord), '99999', 'abc', '01', '0', '2147483648']) {
-      for (const res of [
-        await get(`/saeckel/operations/${value}`, 'anna'),
-        await edit(value, { amount: '1' }),
-      ]) {
-        assert.equal(res.status, 404, value);
-        assert.equal(await res.text(), missing, value);
-      }
+      const res = await get(`/saeckel/operations/${value}`, 'anna');
+      assert.equal(res.status, 404, value);
+      assert.equal(await res.text(), missing, value);
+      const changed = await edit(value, { amount: '1' });
+      assert.equal(changed.status, 404, value);
+      assert.deepEqual(await changed.json(), { error: 'not found' }, value);
     }
     assert.equal((await record(hisRecord))!.amount, '100');
   });
@@ -228,8 +249,8 @@ describe('Исправить', () => {
 
     const change = async (id: number, fields: Record<string, string>) => {
       const res = await edit(id, fields);
-      assert.equal(res.status, 303, String(id));
-      assert.equal(res.headers.get('location'), `/saeckel/history#op-${id}`);
+      assert.equal(res.status, SAVED, String(id));
+      assert.deepEqual(await res.json(), { back: `/saeckel/history#op-${id}` });
     };
     await change(income, { amount: '75 000', date: '01.10.2026', note: 'аванс' });
     assert.equal(await treasury(), '67 000,00 ₽');
@@ -265,20 +286,29 @@ describe('Исправить', () => {
     const laid = await addOperation(1, 'assign', 1_000, { to: a });
     const spent = await addOperation(1, 'expense', 300, { from: a });
     const moved = await addOperation(1, 'transfer', 200, { from: a, to: b });
-    assert.equal((await edit(laid, { to: String(b), amount: '10' })).status, 303);
-    assert.equal((await edit(spent, { from: String(c), amount: '3' })).status, 303);
+    assert.equal((await edit(laid, { to: String(b), amount: '10' })).status, SAVED);
+    assert.equal((await edit(spent, { from: String(c), amount: '3' })).status, SAVED);
     assert.deepEqual(
       [await balance(a), await balance(b), await balance(c)],
       ['−2,00 ₽', '12,00 ₽', '−3,00 ₽'],
     );
     // Another source, another target, then the two swapped.
-    assert.equal((await edit(moved, { from: String(c), to: String(b), amount: '2' })).status, 303);
+    assert.equal(
+      (await edit(moved, { from: String(c), to: String(b), amount: '2' })).status,
+      SAVED,
+    );
     assert.deepEqual(
       [await balance(a), await balance(b), await balance(c)],
       ['0,00 ₽', '12,00 ₽', '−5,00 ₽'],
     );
-    assert.equal((await edit(moved, { from: String(c), to: String(a), amount: '2' })).status, 303);
-    assert.equal((await edit(moved, { from: String(a), to: String(c), amount: '2' })).status, 303);
+    assert.equal(
+      (await edit(moved, { from: String(c), to: String(a), amount: '2' })).status,
+      SAVED,
+    );
+    assert.equal(
+      (await edit(moved, { from: String(a), to: String(c), amount: '2' })).status,
+      SAVED,
+    );
     assert.deepEqual(
       [await balance(a), await balance(b), await balance(c)],
       ['−2,00 ₽', '10,00 ₽', '−1,00 ₽'],
@@ -297,7 +327,10 @@ describe('Исправить', () => {
   test('exact hundredths, and no date means today', async () => {
     const food = await addPouch(1, 'Продукты');
     const spent = await addOperation(1, 'expense', 100, { from: food }, '2026-10-05');
-    assert.equal((await edit(spent, { from: String(food), amount: '0,29', date: '' })).status, 303);
+    assert.equal(
+      (await edit(spent, { from: String(food), amount: '0,29', date: '' })).status,
+      SAVED,
+    );
     const row = await record(spent);
     assert.deepEqual([row!.amount, row!.date], ['29', todayInCourt()]);
   });
@@ -311,14 +344,8 @@ describe('Исправить', () => {
       date: '31.02.2026',
       note: 'a\u0001b',
     });
-    assert.equal(res.status, 400);
-    const page = await res.text();
-    for (const id of ['amount-error', 'date-error', 'note-error']) {
-      assert.ok(page.includes(`<p id="${id}" class="err-text">`), id);
-    }
-    assert.deepEqual(values(page).slice(0, 2), ['1,2,3', '31.02.2026']);
-    assert.ok(fold(page).includes('<h1 class="title t-2">Трата · 05.10.2026</h1>'));
-    assert.deepEqual(lists(page).from!.filter(([, , chosen]) => chosen).length, 1);
+    // What was typed stays in the form of the view: the answer names only the errors.
+    assert.deepEqual(Object.keys(await errorsOf(res)).sort(), ['amount', 'date', 'note']);
     const row = await record(spent);
     assert.deepEqual([row!.amount, row!.date, row!.note], ['100', '2026-10-05', 'было']);
   });
@@ -337,11 +364,7 @@ describe('Исправить', () => {
     ];
     for (const [id, fields, field, text] of cases) {
       const res = await edit(id, { amount: '5', ...fields });
-      assert.equal(res.status, 400, JSON.stringify(fields));
-      assert.ok(
-        (await res.text()).includes(`<p id="${field}-error" class="err-text">${text}</p>`),
-        JSON.stringify(fields),
-      );
+      assert.deepEqual(await errorsOf(res), { [field]: text }, JSON.stringify(fields));
     }
     assert.deepEqual(
       (await operations()).map((row) => [row.amount, row.from_pouch_id, row.to_pouch_id]),
@@ -360,22 +383,13 @@ describe('Исправить', () => {
     const his = await addPouch(2, 'Тайный мешок Бориса');
     const spent = await addOperation(1, 'expense', 100, { from: a });
     const moved = await addOperation(1, 'transfer', 100, { from: a, to: b });
-    const pages: string[] = [];
     for (const id of [his, 99_999]) {
       const res = await edit(spent, { from: String(id), amount: '5' });
-      assert.equal(res.status, 400);
-      const page = await res.text();
-      assert.ok(page.includes(`<p id="from-error" class="err-text">${MISSING}</p>`));
-      assert.ok(!page.includes('Тайный'));
-      pages.push(page);
+      assert.deepEqual(await errorsOf(res), { from: MISSING }, String(id));
     }
-    assert.equal(pages[0], pages[1]);
     // The same somebody else's pouch in both lists of a transfer is not found, not «the same».
     const both = await edit(moved, { from: String(his), to: String(his), amount: '5' });
-    assert.equal(both.status, 400);
-    const page = await both.text();
-    assert.ok(page.includes(`<p id="from-error" class="err-text">${MISSING}</p>`));
-    assert.ok(!page.includes(SAME));
+    assert.deepEqual(await errorsOf(both), { from: MISSING });
     assert.deepEqual(
       (await operations()).map((row) => [row.amount, row.from_pouch_id, row.to_pouch_id]),
       [
@@ -391,10 +405,7 @@ describe('Исправить', () => {
     const old = await addPouch(1, 'Старый', true);
     const spent = await addOperation(1, 'expense', 100, { from: food });
     const res = await edit(spent, { from: String(old), amount: '5' });
-    assert.equal(res.status, 400);
-    assert.ok(
-      (await res.text()).includes(`<p id="from-error" class="err-text">${stored('Старый')}</p>`),
-    );
+    assert.deepEqual(await errorsOf(res), { from: stored('Старый') });
     const row = await record(spent);
     assert.deepEqual([row!.amount, row!.from_pouch_id], ['100', food]);
     await assertNothingHeld(food);
@@ -407,10 +418,7 @@ describe('Исправить', () => {
     const spent = await addOperation(1, 'expense', 100, { from: food });
     await pool.query('UPDATE pouches SET is_archived = true WHERE id = $1', [food]);
     const res = await edit(spent, { from: String(other), amount: '5' });
-    assert.equal(res.status, 400);
-    const page = await res.text();
-    assert.ok(!page.includes('<form'));
-    assert.ok(page.includes('в Кладовой: запись с ним не'));
+    assert.deepEqual((await toRead(res)).stored, [{ id: food, name: 'Продукты' }]);
     const row = await record(spent);
     assert.deepEqual([row!.amount, row!.from_pouch_id], ['100', food]);
   });
@@ -423,7 +431,7 @@ describe('Исправить', () => {
     const forged = { kind: 'income', user_id: '2', currency: 'EUR' };
     assert.equal(
       (await edit(spent, { ...forged, from: String(a), to: String(b), amount: '2' })).status,
-      303,
+      SAVED,
     );
     assert.equal(
       (
@@ -435,7 +443,7 @@ describe('Исправить', () => {
           amount: '3',
         })
       ).status,
-      303,
+      SAVED,
     );
     assert.deepEqual(
       (await operations()).map((row) => [
@@ -453,10 +461,15 @@ describe('Исправить', () => {
     );
   });
 
-  test('without a session: POST goes to /login, nothing is queried', async () => {
-    const res = await post('/saeckel/operations/1', { amount: '1' }, undefined, appWithoutDatabase);
-    assert.equal(res.status, 303);
-    assert.equal(res.headers.get('location'), '/login');
+  test('without a session: 401, the page goes to /login, nothing is queried', async () => {
+    const res = await post(
+      '/saeckel/data/operations/1',
+      { amount: '1' },
+      undefined,
+      appWithoutDatabase,
+    );
+    assert.equal(res.status, 401);
+    assert.equal(res.headers.get('location'), null);
     const page = await get('/saeckel/operations/1', undefined, appWithoutDatabase);
     assert.equal(
       page.headers.get('location'),
@@ -485,7 +498,7 @@ describe('Исправить: failures', () => {
       const row = await record(spent);
       assert.deepEqual([row!.amount, row!.from_pouch_id, row!.note], ['100', a, 'было']);
       // The same change goes through once the database lets it.
-      assert.equal((await edit(spent, { from: String(b), amount: '5' })).status, 303);
+      assert.equal((await edit(spent, { from: String(b), amount: '5' })).status, SAVED);
     });
   }
 });
@@ -516,7 +529,7 @@ describe('Исправить and others at once', () => {
         res = await pending;
       });
     });
-    assert.equal(res!.status, 303);
+    assert.equal(res!.status, SAVED);
     assert.equal((await record(spent))!.from_pouch_id, b);
     assert.deepEqual(
       [await balance(a), await balance(b), await balance(c)],
@@ -540,7 +553,7 @@ describe('Исправить and others at once', () => {
     });
     assert.deepEqual(
       answers.map((res) => res.status),
-      [303, 303],
+      [SAVED, SAVED],
     );
     const row = await record(spent);
     assert.deepEqual([row!.amount, row!.note], ['200', 'вторая']);
@@ -573,15 +586,13 @@ describe('Исправить and others at once', () => {
         return { edit: await pending.edit!, archive: await pending.archive! };
       });
       if (first === 'edit') {
-        assert.equal(answers.edit.status, 303);
+        assert.equal(answers.edit.status, SAVED);
         assert.equal(answers.archive.status, 400);
         assert.equal((await record(spent))!.amount, '50');
         assert.equal(await balance(food), '0,50 ₽');
       } else {
         assert.equal(answers.archive.status, 303);
-        assert.equal(answers.edit.status, 400);
-        const page = await answers.edit.text();
-        assert.ok(!page.includes('<form') && page.includes('в Кладовой: запись с ним не'));
+        assert.deepEqual((await toRead(answers.edit)).stored, [{ id: food, name: 'Продукты' }]);
         assert.equal((await record(spent))!.amount, '100');
         assert.equal(await balance(food), '0,00 ₽');
       }
@@ -615,18 +626,13 @@ describe('Исправить and others at once', () => {
         return { edit: await pending.edit!, archive: await pending.archive! };
       });
       if (first === 'edit') {
-        assert.equal(answers.edit.status, 303);
+        assert.equal(answers.edit.status, SAVED);
         assert.equal(answers.archive.status, 400);
         assert.equal((await record(spent))!.from_pouch_id, trip);
         assert.equal(await balance(trip), '−1,00 ₽');
       } else {
         assert.equal(answers.archive.status, 303);
-        assert.equal(answers.edit.status, 400);
-        assert.ok(
-          (await answers.edit.text()).includes(
-            `<p id="from-error" class="err-text">${stored('Отпуск')}</p>`,
-          ),
-        );
+        assert.deepEqual(await errorsOf(answers.edit), { from: stored('Отпуск') });
         assert.equal((await record(spent))!.from_pouch_id, food);
         assert.equal(await balance(trip), '0,00 ₽');
       }
@@ -683,7 +689,7 @@ describe('Удалить: the page', () => {
       const page = fold(await (await get(`/saeckel/operations/${id}`, 'anna')).text());
       assert.ok(
         page.includes(
-          `<details class="delete"> <summary class="btn btn-danger">Удалить</summary> <form method="post" action="/saeckel/operations/${id}/delete"> <button type="submit" class="btn btn-danger">Удалить запись</button> </form> </details>`,
+          `<details class="delete"><summary class="btn btn-danger">Удалить</summary><form method="post" action="/saeckel/operations/${id}/delete"><button type="submit" class="btn btn-danger">Удалить запись</button></form></details>`,
         ),
         String(id),
       );
@@ -764,7 +770,7 @@ describe('Удалить', () => {
     await assertNothingHeld(his);
   });
 
-  test('a pouch of the record in the storeroom, either one of a transfer: 400, to read, kept', async () => {
+  test('a pouch of the record in the storeroom, either one of a transfer: to its view, kept', async () => {
     const food = await addPouch(1, 'Продукты');
     const old = await addPouch(1, 'Старый');
     const laid = await addOperation(1, 'assign', 100, { to: old });
@@ -773,11 +779,13 @@ describe('Удалить', () => {
     const into = await addOperation(1, 'transfer', 100, { from: food, to: old });
     await pool.query('UPDATE pouches SET is_archived = true WHERE id = $1', [old]);
     for (const id of [laid, spent, out, into]) {
-      const res = await remove(id);
-      assert.equal(res.status, 400, String(id));
-      const page = await res.text();
+      // M15.1: the view of the record says why (ARCHITECTURE.md 13.6), with the place kept.
+      const res = await remove(id, 'anna', { page: '2' });
+      assert.equal(res.status, 303, String(id));
+      assert.equal(res.headers.get('location'), `/saeckel/operations/${id}?page=2`);
+      const page = await (await get(`/saeckel/operations/${id}`, 'anna')).text();
       assert.ok(!page.includes('<form'), String(id));
-      assert.ok(fold(page).includes('в Кладовой: запись с ним не исправляется и не удаляется.'));
+      assert.ok(fold(page).includes('в Кладовой: запись с ним не'), String(id));
       assert.notEqual(await record(id), undefined, String(id));
     }
     // An income has no pouch: it goes, whatever is in the storeroom.
@@ -844,7 +852,7 @@ describe('Удалить and others at once', () => {
         assert.deepEqual([answers.delete.status, answers.edit.status], [303, 404]);
       } else {
         // The change goes first; then the changed record is deleted.
-        assert.deepEqual([answers.edit.status, answers.delete.status], [303, 303]);
+        assert.deepEqual([answers.edit.status, answers.delete.status], [SAVED, 303]);
       }
       assert.equal(await record(spent), undefined);
       assert.deepEqual([await balance(a), await balance(b)], ['0,00 ₽', '0,00 ₽']);
@@ -924,7 +932,7 @@ describe('Удалить and others at once', () => {
     await assertNothingHeld(food);
   });
 
-  test('the archiving first: the deletion waits, finds the storeroom, 400, the record kept', async () => {
+  test('the archiving first: the deletion waits, finds the storeroom, the record kept', async () => {
     // The pouch comes to zero; it may go into the storeroom while the expense stays its record.
     const food = await addPouch(1, 'Продукты');
     await addOperation(1, 'assign', 100, { to: food });
@@ -938,8 +946,8 @@ describe('Удалить and others at once', () => {
       await rival.query('COMMIT');
       return { archive: await archiving, delete: await deleting };
     });
-    assert.deepEqual([answers.archive.status, answers.delete.status], [303, 400]);
-    assert.ok((await answers.delete.text()).includes('в Кладовой: запись с ним не'));
+    assert.deepEqual([answers.archive.status, answers.delete.status], [303, 303]);
+    assert.equal(answers.delete.headers.get('location'), `/saeckel/operations/${spent}`);
     assert.notEqual(await record(spent), undefined);
     assert.equal(await balance(food), '0,00 ₽');
     await assertNothingHeld(food);
@@ -948,8 +956,9 @@ describe('Удалить and others at once', () => {
 
 describe('the whole budget adds up', () => {
   test('income, laying out, expenses, transfers, changes and deletions of each kind, the storeroom', async () => {
-    // Every step through the forms of Säckel.
-    const ok = async (res: Response | Promise<Response>) => assert.equal((await res).status, 303);
+    // Every step through the forms of Säckel; an expense and a change through their views.
+    const ok = async (res: Response | Promise<Response>, status = 303) =>
+      assert.equal((await res).status, status);
     for (const name of ['Продукты', 'Транспорт', 'Отпуск', 'Пустой']) {
       await ok(post('/saeckel/pouches/new', { name }, 'anna'));
     }
@@ -975,11 +984,11 @@ describe('the whole budget adds up', () => {
       ),
     );
     const spend = (pouch: number, amount: string, note = '') =>
-      post(`/saeckel/pouches/${pouch}/expense`, { amount, date: '', note }, 'anna');
-    await ok(spend(food, '123,45', 'рынок'));
-    await ok(spend(food, '0,01'));
-    await ok(spend(cart, '400'));
-    await ok(spend(trip, '50,50'));
+      ok(post(`/saeckel/data/pouches/${pouch}/expense`, { amount, date: '', note }, 'anna'), 201);
+    await spend(food, '123,45', 'рынок');
+    await spend(food, '0,01');
+    await spend(cart, '400');
+    await spend(trip, '50,50');
     const move = (from: number, to: number, amount: string) =>
       post(
         '/saeckel/transfer',
@@ -992,15 +1001,16 @@ describe('the whole budget adds up', () => {
     const find = async (kind: string, amount: string) =>
       (await operations()).find((row) => row.kind === kind && row.amount === amount)!.id;
     // A change of each kind.
-    await ok(edit(await find('income', '25037'), { amount: '250,38', note: 'премия' }));
-    await ok(edit(await find('assign', '60000'), { to: String(food), amount: '599,99' }));
-    await ok(edit(await find('expense', '12345'), { from: String(trip), amount: '123,46' }));
+    await ok(edit(await find('income', '25037'), { amount: '250,38', note: 'премия' }), SAVED);
+    await ok(edit(await find('assign', '60000'), { to: String(food), amount: '599,99' }), SAVED);
+    await ok(edit(await find('expense', '12345'), { from: String(trip), amount: '123,46' }), SAVED);
     await ok(
       edit(await find('transfer', '1010'), {
         from: String(cart),
         to: String(food),
         amount: '10,11',
       }),
+      SAVED,
     );
     // A deletion of each kind.
     await ok(remove(await find('income', '1')));

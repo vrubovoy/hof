@@ -36,6 +36,9 @@ import {
   sessionCookie,
   type CurrentUser,
 } from './sessions.ts';
+import { dataScript } from '../embed.ts';
+import { viewNotes } from '../note.ts';
+import type { CourtData, CourtPictures } from './data.ts';
 import { parseUsername } from './username.ts';
 
 // The static folder of Core (§4.1, §4.9), served by main.ts at /static/. A page names its files
@@ -661,157 +664,88 @@ function loginPage(form: LoginForm) {
   );
 }
 
-// Texts and pictures from the prototypes Home and HomeMobile. On a computer the places
-// are signs on the map: the first service of the list at the door of the treasury, Приближённые
-// at the gatehouse (the administrator only), Мои покои at the tower. On the phone the same places
-// are signs in a list under the map. «Добрый день!» is the one h1 of both. The note «Пока во
-// дворе только вы» is for the administrator while nobody else belongs to the court.
-//
-// M10.3: the court lives (fx.js and the CSS, only with «Анимации» or «Звуки») — layers on the map
-// without a name, a link or a stop of Tab. The door of a place opens when its sign is pressed: on
-// a computer the sign and the door are one link, on the phone the sign under the map opens the
-// door on it, and that door is a picture only.
-//
-// M12.5: the map is asked for first, the frames of the layers wait for it (fx.js).
-//
-// M12.15: Приближённые is a plate over the window of the gatehouse, which is too small for a
-// hanging sign. «Выход» over the gate, for everyone signed in, is the form of the way out (POST
-// /logout, as «Покинуть двор»): on a computer its sign is the button and the open gate is the
-// door the page goes out through; on the phone it is the last sign under the map.
-//
-// M12.7: on a computer the button of «Выход» is the whole place, as the link of another place:
-// its sign and the gate (gate-way: both leaves and the passage under the arch) — one stop of Tab.
-// The door of the gate stays the passage between the leaves: the page goes out into its middle.
-function courtyardPage(user: CurrentUser, services: readonly Service[], alone: boolean) {
-  const treasury = services[0];
-  // The places with a door, in the order of the map: the gatehouse, the treasury, the tower; what
-  // its name hangs on. The doors of the phone are theirs and the gate.
-  const places = [
-    user.isAdmin
-      ? { href: '/admin/users', name: 'Приближённые', at: 'gatehouse', on: 'plate' }
-      : null,
-    treasury === undefined
-      ? null
-      : { href: treasury.path, name: treasury.name, at: 'treasury', on: 'sign' },
-    { href: '/account', name: 'Мои покои', at: 'tower', on: 'sign' },
-  ].filter((place) => place !== null);
-  const door = (name: string) => html`<span class="door door-${name}" aria-hidden="true"></span>`;
-  const doors = [...places.map(({ at }) => at), 'gate'].map(door);
-  const sign = (href: string, name: string, at: string) =>
-    html`<a class="sign sign-sm" href="${href}" data-fx="door" data-door="${at}"
-      ><span>${name}</span></a
-    >`;
-  return shell(user, services, 'courtyard', 'Hof — двор', {
-    class: 'court',
-    body: html`<h1 class="ribbon court-title"><span>Добрый день!</span></h1>
-      <div class="court-map">
-        <div class="court-inner" data-reveal>
-          <img
-            src="${asset('img/scene-courtyard-map.webp')}"
-            srcset="
-              ${asset('img/scene-courtyard-map.webp')} 1536w,
-              ${asset('img/scene-courtyard-map@2x.webp')} 3072w
-            "
-            sizes="(max-width: 1023.98px) 100vw, calc(100vw - 288px)"
-            alt="Двор замка: ворота со сторожкой, казначейская, башня с покоями, фонтан посередине"
-            draggable="false"
-            fetchpriority="high"
-          />
-          <span class="fx fx-fountain" aria-hidden="true"></span>
-          <span class="fx fx-banner fx-gate-l" aria-hidden="true"></span>
-          <span class="fx fx-banner fx-gate-r" aria-hidden="true"></span>
-          <span class="fx fx-banner fx-tower" aria-hidden="true"></span>
-          <span class="fx fx-smoke" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="fx fx-leaves fx-olive" aria-hidden="true"></span>
-          <span class="fx fx-leaves fx-bush-l" aria-hidden="true"></span>
-          <span class="fx fx-leaves fx-bush-r" aria-hidden="true"></span>
-          <span class="fx fx-leaves fx-tree" aria-hidden="true"></span>
-          <span class="fx fx-birds" aria-hidden="true"><i></i><i></i><i></i></span>
-          ${cat('map')}
-          <span class="court-doors" aria-hidden="true">${doors}</span>
-          ${places.map(
-            ({ href, name, at, on }) =>
-              html`<a class="place" href="${href}" data-fx="door" data-door="${at}"
-                ><span class="${on} at-${at}"><span>${name}</span></span
-                >${door(at)}</a
-              >`,
-          )}
-          <form class="place-form" method="post" action="/logout" data-fx="logout" data-door="gate">
-            <button type="submit" class="place">
-              <span class="sign at-gate"><span>Выход</span></span
-              ><span class="gate-way" aria-hidden="true"></span>${door('gate')}
-            </button>
-          </form>
-        </div>
-      </div>
-      <nav class="court-places" aria-label="Места двора">
-        ${services.map((service, i) =>
-          i === 0
-            ? sign(service.path, service.name, 'treasury')
-            : html`<a class="sign sign-sm" href="${service.path}"><span>${service.name}</span></a>`,
-        )}
-        ${user.isAdmin ? sign('/admin/users', 'Приближённые', 'gatehouse') : ''}
-        ${sign('/account', 'Мои покои', 'tower')}
-        <form method="post" action="/logout" data-fx="logout" data-door="gate">
-          <button type="submit" class="sign sign-sm"><span>Выход</span></button>
-        </form>
-      </nav>
-      <div class="court-below">
-        <div class="court-note">
-          <h2 class="title t-2">Ваш двор в порядке</h2>
-          <img class="sprig" src="${asset('img/sprig-divider.webp')}" alt="" draggable="false" />
-          <p class="muted">
-            Вывески на карте ведут в службы и комнаты. Те же места всегда есть в знамени слева.
-          </p>
-        </div>
-        ${
-          alone
-            ? html`<aside class="court-alone framed">
-                <h2 class="title t-3">Пока во дворе только вы</h2>
-                <p class="small muted">
-                  Примите приближённых: у каждого будет свой ключ и свои мешки.
-                </p>
-                <a class="btn" href="/admin/users" ${through(DOORS.users)}>Принять ко двору</a>
-              </aside>`
-            : ''
-        }
-        <img
-          class="blot blot-court-drip"
-          src="${asset('img/ink-drip.webp')}"
-          alt=""
-          draggable="false"
-          loading="lazy"
+// Prototype B of M14 (Issue #167): the courtyard is a React view (src/web/court.tsx) in the
+// document of the way. The shell of / names no markup of it: the bundle draws it from the data
+// embedded here (data.ts, src/embed.ts). The map is preloaded, so that it comes while the bundle
+// does; fx-head.js and fx.js are those of every page (the music and the effects stay outside
+// React), data-session as on any page of a signed-in person. M14.6 (Q28): the cloth and the roll
+// of the banner on a computer are preloaded too — a page of the server has the banner in its
+// markup, and the browser asks for them at once; here the banner is drawn by the bundle, and on a
+// slow line they came after the courtyard was out of the dark, so the banner after the sign-in did
+// not unroll (fx-head.js, M12.7).
+const COURT_PICTURES: CourtPictures = {
+  map: asset('img/scene-courtyard-map.webp'),
+  map2x: asset('img/scene-courtyard-map@2x.webp'),
+  markWhite: asset('img/hof-mark-white.svg'),
+  mark: asset('img/hof-mark.svg'),
+  fountain: asset('img/emblem-fountain-small.webp'),
+  keys: asset('img/emblem-keys-small.webp'),
+  candle: asset('img/emblem-candle-small.webp'),
+  doorClosed: asset('img/emblem-door-closed-small.webp'),
+  door: asset('img/emblem-door-small.webp'),
+  sprig: asset('img/sprig-divider.webp'),
+  blots: Object.fromEntries(
+    ['ink-drip', 'ink-blot-small', 'ink-splatter-a', 'ink-splatter-b', 'ink-ring'].map((file) => [
+      file,
+      asset(`img/${file}.webp`),
+    ]),
+  ),
+};
+
+function courtData(user: CurrentUser, services: readonly Service[], alone: boolean): CourtData {
+  return {
+    pictures: COURT_PICTURES,
+    user: {
+      label: user.isAdmin ? `${user.username} · хозяин` : user.username,
+      isAdmin: user.isAdmin,
+    },
+    services: services.map(({ name, path, emblem }) => ({ name, path, emblem })),
+    alone,
+  };
+}
+
+// ARCHITECTURE.md 13.7: the note of the courtyard without JavaScript, with the cat of Мои покои.
+const COURT_NOTES = viewNotes(asset('img/chambers-cat.webp'));
+
+function courtShell(data: CourtData) {
+  return html`<!doctype html>
+    <html lang="ru">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Hof — двор</title>
+        <link rel="stylesheet" href="${asset('hof.css')}" data-module="core" />
+        <link rel="icon" href="${asset('img/hof-mark.svg')}" type="image/svg+xml" />
+        <link
+          rel="preload"
+          as="image"
+          href="${COURT_PICTURES.map}"
+          imagesrcset="${COURT_PICTURES.map} 1536w, ${COURT_PICTURES.map2x} 3072w"
+          imagesizes="(max-width: 1023.98px) 100vw, calc(100vw - 288px)"
+          fetchpriority="high"
         />
-        <img
-          class="blot blot-court-small"
-          src="${asset('img/ink-blot-small.webp')}"
-          alt=""
-          draggable="false"
-          loading="lazy"
+        <link
+          rel="preload"
+          as="image"
+          href="${asset('img/menu-banner.webp')}"
+          media="(min-width: 1024px)"
         />
-        <img
-          class="blot blot-court-splatter-b"
-          src="${asset('img/ink-splatter-b.webp')}"
-          alt=""
-          draggable="false"
-          loading="lazy"
+        <link
+          rel="preload"
+          as="image"
+          href="${asset('img/banner-roll.webp')}"
+          media="(min-width: 1024px)"
         />
-        <img
-          class="blot blot-court-ring"
-          src="${asset('img/ink-ring.webp')}"
-          alt=""
-          draggable="false"
-          loading="lazy"
-        />
-      </div>
-      <img
-        class="blot blot-court-splatter-a"
-        src="${asset('img/ink-splatter-a.webp')}"
-        alt=""
-        draggable="false"
-        loading="lazy"
-      />`,
-  });
+        <script src="${asset('fx-head.js')}"></script>
+        <script type="module" src="${asset('fx.js')}"></script>
+        <script type="module" src="${asset('build/app.js')}"></script>
+      </head>
+      <body>
+        ${COURT_NOTES.noScript}
+        <div id="app" data-session>${COURT_NOTES.inApp}</div>
+        ${dataScript(data)}
+      </body>
+    </html>`;
 }
 
 // «Звуки и движение» (the prototypes Account, AccountMobile, §6): the settings of this
@@ -1684,7 +1618,19 @@ export function createCoreApp(
   core.get('/', async (c) => {
     const user = c.get('user');
     const alone = user.isAdmin && !(await hasMembers(pool));
-    return c.html(courtyardPage(user, services, alone));
+    return c.html(courtShell(courtData(user, services, alone)));
+  });
+
+  // Prototype B of M14: the data of the courtyard as JSON, for its React view. Without a session
+  // 401, never the redirect a page gets: the view loads the address whole. no-store as a page.
+  core.get('/data/court', async (c) => {
+    c.header('Cache-Control', 'no-store');
+    c.header('Hof-Bundle', asset('build/app.js'));
+    c.header('Hof-Css', asset('hof.css'));
+    const user = await requestUser(pool, c.req.raw);
+    if (user === null) return c.json({ error: 'session' }, 401);
+    const alone = user.isAdmin && !(await hasMembers(pool));
+    return c.json(courtData(user, services, alone));
   });
 
   // Мои покои. `done` is a flag from a fixed list; anything else is ignored (§4.1).

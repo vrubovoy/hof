@@ -337,9 +337,9 @@ describe('a grouped amount sent by each form of money', () => {
   const shown = groupAmount(typed);
   const cents = String((parseAmount(typed) as { cents: number }).cents);
 
-  const sent = async (path: string, fields: Record<string, string>) => {
+  const sent = async (path: string, fields: Record<string, string>, status = 303) => {
     const res = await post(path, fields, 'anna');
-    assert.equal(res.status, 303, `${path}: ${res.status}`);
+    assert.equal(res.status, status, `${path}: ${res.status}`);
   };
 
   test('the text sent is the grouped one, apart by U+00A0', () => {
@@ -352,7 +352,8 @@ describe('a grouped amount sent by each form of money', () => {
     const rent = await addPouch(1, 'Квартира');
     await sent('/saeckel/income', { amount: shown, date: '', note: '' });
     await sent('/saeckel/assign', { [`amount_${food}`]: shown, [`amount_${rent}`]: typed });
-    await sent(`/saeckel/pouches/${food}/expense`, { amount: shown, date: '', note: '' });
+    // M15.1: an expense and a change of a record through the JSON of their views.
+    await sent(`/saeckel/data/pouches/${food}/expense`, { amount: shown, date: '', note: '' }, 201);
     await sent('/saeckel/transfer', {
       from: String(food),
       to: String(rent),
@@ -361,7 +362,7 @@ describe('a grouped amount sent by each form of money', () => {
       note: '',
     });
     const record = await addOperation(1, 'income', 100);
-    await sent(`/saeckel/operations/${record}`, { amount: shown, date: '', note: '' });
+    await sent(`/saeckel/data/operations/${record}`, { amount: shown, date: '', note: '' }, 200);
     const kept = (await operations()).map(({ kind, amount }) => [kind, amount]);
     assert.deepEqual(kept, [
       ['income', cents],
