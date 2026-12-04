@@ -28,8 +28,11 @@ jobs:
       - name: Node version from the Dockerfile
         id: node
         run: |
-          version=$(sed -n 's/^FROM node:\([0-9][0-9.]*\).*/\1/p' Dockerfile)
+          # Prototype B of M14: every stage of the image (bundle, server) runs on the same Node,
+          # so the version is one line; two different ones stop the job here.
+          version=$(sed -n 's/^FROM node:\([0-9][0-9.]*\).*/\1/p' Dockerfile | sort -u)
           test -n "$version"
+          test "$(printf '%s\n' "$version" | wc -l)" -eq 1
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -70,6 +73,14 @@ jobs:
 
       - name: TypeScript
         run: npx tsc --noEmit
+
+      # Prototype B of M14: the React views have a tsconfig of their own (the DOM), and the tests
+      # need the bundle, whose version the pages name.
+      - name: TypeScript of the React views
+        run: npx tsc --noEmit -p src/web
+
+      - name: Bundle
+        run: node src/build.ts
 
       # The one build of the image: the steps below check it, and a push to main publishes it.
       - name: Docker image
@@ -184,8 +195,11 @@ jobs:
       - name: Node version from the Dockerfile
         id: node
         run: |
-          version=$(sed -n 's/^FROM node:\([0-9][0-9.]*\).*/\1/p' Dockerfile)
+          # Prototype B of M14: every stage of the image (bundle, server) runs on the same Node,
+          # so the version is one line; two different ones stop the job here.
+          version=$(sed -n 's/^FROM node:\([0-9][0-9.]*\).*/\1/p' Dockerfile | sort -u)
           test -n "$version"
+          test "$(printf '%s\n' "$version" | wc -l)" -eq 1
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

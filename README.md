@@ -60,12 +60,15 @@ docker compose -f compose.dev.yaml down -v && docker compose -f compose.dev.yaml
 
 ```sh
 npm ci          # зависимости строго по package-lock.json
-npm run dev     # сервер на http://localhost:3000, перезапуск при изменении кода, на macOS — и static
-npm run check   # prettier --check, eslint, tsc --noEmit, node --test, docker compose build
+npm run build   # бандл видов React, src/core/static/build/app.js
+npm run dev     # бандл, затем сервер на http://localhost:3000, перезапуск при изменении кода
+npm run check   # prettier --check, eslint, tsc обоих проектов, бандл, node --test, docker compose build
 npm run format  # отформатировать всё через prettier
 ```
 
 `npm run check` должен проходить перед каждым коммитом; тестам нужна запущенная база.
+`npm run dev` собирает бандл видов один раз при старте; после правки `src/web/` — `npm run build`
+и перезапуск сервера (версия бандла считается при старте).
 
 При старте сервер сначала проверяет оба модуля: если в базе есть применённая миграция, которой нет
 в папке модуля, он не стартует и называет её, ничего не меняя. Затем применяет новые миграции

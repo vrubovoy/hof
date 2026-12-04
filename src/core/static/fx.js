@@ -1013,6 +1013,67 @@ function start() {
     }, ms);
   });
 
+  // ---- Prototype B of M14 (Issue #167): the React views of the way (src/web/way.tsx) are drawn
+  // in this document and ask for the effects of a way by events of the document, so the effects
+  // stay here, outside React. hof:leave — a link of a view pressed: the page turns away or goes
+  // through a door as above, but does not follow the link; detail.fx and detail.ms say which
+  // effect and how long (0: none to wait for). hof:arrive — the next view is in place: it comes in
+  // as a page loaded after such a link would, with its sound. hof:stay — that way was given up.
+  // hof:view — the views changed: the living courtyard is set up again (below).
+  const ARRIVE_CLASS = {
+    left: 'from-right',
+    right: 'from-left',
+    'flip-fwd': 'from-right',
+    'flip-back': 'from-left',
+    door: 'from-door',
+  };
+  document.addEventListener('hof:leave', (event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const detail = event.detail;
+    detail.fx = null;
+    detail.ms = 0;
+    if (out !== null) return;
+    stopSliding();
+    const effect = leaving(detail.link.dataset.fx, {
+      move: canMove(settings, reduced.matches),
+      sound: settings.sound,
+      phone: phone.matches,
+    });
+    if (effect === null) return;
+    detail.fx = effect.fx;
+    if (effect.away === null) return;
+    let away = effect.away;
+    let ms = SLIDE_MS;
+    if (away === 'go-door') ({ away, ms } = goThrough(detail.link.dataset.door));
+    root.classList.add(away);
+    detail.ms = ms;
+  });
+  // hof:stay — the way of a link was given up before the next view came (Back pressed at once,
+  // another link): the page comes back as it was, its door closed.
+  document.addEventListener('hof:stay', () => {
+    root.classList.remove(...LEAVING);
+    for (const open of document.querySelectorAll('.door.open')) open.classList.remove('open');
+    for (const inner of document.querySelectorAll('.court-inner')) {
+      if (inner instanceof HTMLElement) inner.style.removeProperty('transform-origin');
+    }
+  });
+  document.addEventListener('hof:arrive', (event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const fx = event.detail.fx;
+    root.classList.remove(...LEAVING, 'spent');
+    const move = canMove(settings, reduced.matches);
+    if (move && Object.hasOwn(ARRIVE_CLASS, fx)) root.classList.add(ARRIVE_CLASS[fx]);
+    if (fx === 'flip-fwd' || fx === 'flip-back' || fx === 'page') playSound('page');
+    if (fx === 'door' && !move) playSound('door');
+    // M14.5: the view of an expense the server has written (src/web/expense.ts) — the coins, also
+    // without «Анимации», and with them the record written in and the pouch squeezed, as after
+    // the page of M13 (spent: fx-head.js takes it away with the pen mark).
+    if (MONEY.includes(fx)) playSound('coins');
+    if (fx === 'expense' && move && document.querySelector('mark.move') !== null) {
+      root.classList.add('spent');
+    }
+  });
+
   // A page put away while it slides (Back pressed at once) does not follow the link when it
   // comes back, and the next page does not come as if it had. Nor does a page put away on its
   // way out open the sign-in: it learns on its return that the session has ended (M11.6).
@@ -1251,8 +1312,9 @@ function start() {
 
   // ---- Q45: a page of Säckel shows money, and another tab may have written since it was put
   // away. It goes into the back/forward cache hidden and, back from it, asks the server again, so
-  // no old balance is ever seen.
-  const money = location.pathname.startsWith('/saeckel/');
+  // no old balance is ever seen. A view of React (#app) asks for its data itself (src/web/main.tsx).
+  const money =
+    location.pathname.startsWith('/saeckel/') && document.getElementById('app') === null;
   addEventListener('pagehide', (event) => {
     if (money && event.persisted) root.classList.add('stale');
   });
@@ -1296,7 +1358,7 @@ function start() {
     fresh = firstVisit(local);
     showMotion();
     showSettings();
-    courtBack();
+    court.back();
     // A piece put away while fading out ends now: the place to go on from is decided below.
     if (fading !== null) {
       clearTimeout(fading.timer);
@@ -1335,164 +1397,192 @@ function start() {
   if (arrived !== undefined && MONEY.includes(arrived)) playSound('coins');
 
   // ---- the living courtyard (M10.3): the fountain, the wind in the crowns, the birds. The
-  // frames turning round (water, banners, smoke) are the CSS alone.
-  const fountain = document.querySelector('.fx-fountain');
-  const leaves = [...document.querySelectorAll('.fx-leaves')];
-  const flock = document.querySelector('.fx-birds');
+  // frames turning round (water, banners, smoke) are the CSS alone. Prototype B of M14: set up for
+  // the courtyard in the page now and let go with stop() — the React views put it in and take it
+  // away within one document (hof:view, below); `back` is for a page back from the bfcache.
+  function livingCourt() {
+    const quit = new AbortController();
+    const fountain = document.querySelector('.fx-fountain');
+    const leaves = [...document.querySelectorAll('.fx-leaves')];
+    const flock = document.querySelector('.fx-birds');
 
-  // The fountain: a quiet loop while «Звуки» are on, the next of the loops on each visit, 2 s to
-  // come up. It waits for an action of the person as music does.
-  /** @type {{ audio: HTMLAudioElement, gain: AudioParam | null, release: () => void } | null} */
-  let water = null;
-  /** @param {NonNullable<typeof water>} w */
-  function flow(w) {
-    if (water !== w) return;
-    const resumed = context?.resume();
-    w.audio.play().then(
-      async () => {
-        if (water !== w) return;
-        if (!audible() && resumed) await Promise.race([resumed, sleep(500)]).catch(() => {});
-        if (water !== w) return;
-        if (!audible()) {
-          w.audio.pause();
-          waiting.add(() => flow(w));
-          return;
-        }
-        setGain(w, level(settings.soundVol), 2);
-      },
-      () => {
-        if (water === w) waiting.add(() => flow(w));
-      },
-    );
-  }
-  // Before the first action of the person on this page no sound may start, and a context made
-  // then only makes Chrome warn: the fountain waits for the action, a gust is silent.
-  const allowed = () => navigator.userActivation?.hasBeenActive !== false;
-  function startFountain() {
-    if (fountain === null || !settings.sound || water !== null) return;
-    if (!allowed()) {
-      waiting.add(startFountain);
-      return;
+    // The fountain: a quiet loop while «Звуки» are on, the next of the loops on each visit, 2 s to
+    // come up. It waits for an action of the person as music does.
+    /** @type {{ audio: HTMLAudioElement, gain: AudioParam | null, release: () => void } | null} */
+    let water = null;
+    /** @param {NonNullable<typeof water>} w */
+    function flow(w) {
+      if (water !== w) return;
+      const resumed = context?.resume();
+      w.audio.play().then(
+        async () => {
+          if (water !== w) return;
+          if (!audible() && resumed) await Promise.race([resumed, sleep(500)]).catch(() => {});
+          if (water !== w) return;
+          if (!audible()) {
+            w.audio.pause();
+            waiting.add(() => flow(w));
+            return;
+          }
+          setGain(w, level(settings.soundVol), 2);
+        },
+        () => {
+          if (water === w) waiting.add(() => flow(w));
+        },
+      );
     }
-    const audio = new Audio(fountainAddress(nextFountain(local)));
-    audio.loop = true;
-    // Not there or not playable: silence, nothing tries again.
-    audio.addEventListener('error', () => {
-      if (water?.audio === audio) stopFountain();
-    });
-    water = { audio, ...output(audio, 0) };
-    flow(water);
-  }
-  function stopFountain() {
-    if (water === null) return;
-    const w = water;
-    water = null;
-    w.audio.pause();
-    w.audio.removeAttribute('src');
-    w.audio.load();
-    w.release();
-  }
-
-  // The frames of the courtyard wait until the page has loaded, so that the map comes first
-  // (M12.5): then the frames always seen, the water and the banners, and the doors; the leaves,
-  // the largest and seen only in a gust, after them. A crown gusts only with its frames loaded.
-  // The address of a layer is the one the CSS gives it once it is awake.
-  const loops = [...document.querySelectorAll('.fx-fountain, .fx-banner, .door')];
-  /** @type {Set<Element>} */
-  const ready = new Set();
-  /**
-   * @param {Element} layer
-   * @returns {Promise<boolean>} whether its frames are there
-   */
-  function frames(layer) {
-    layer.classList.add('wake');
-    const address = /url\("?([^")]+)"?\)/.exec(getComputedStyle(layer).backgroundImage)?.[1];
-    if (address === undefined) return Promise.resolve(false);
-    const image = new Image();
-    image.src = address;
-    return image.decode().then(
-      () => true,
-      () => false,
-    );
-  }
-  let awake = false;
-  function wake() {
-    if (awake || !canMove(settings, reduced.matches)) return;
-    awake = true;
-    Promise.all(loops.map(frames)).then(() => {
-      for (const layer of leaves) frames(layer).then((there) => there && ready.add(layer));
-    });
-  }
-  function gust() {
-    if (canMove(settings, reduced.matches)) {
-      wake();
-      const crowns = [...ready];
-      const crown = crowns[Math.floor(Math.random() * crowns.length)];
-      if (crown !== undefined) {
-        crown.classList.remove('gust');
-        void (/** @type {HTMLElement} */ (crown).offsetWidth);
-        crown.classList.add('gust');
+    // Before the first action of the person on this page no sound may start, and a context made
+    // then only makes Chrome warn: the fountain waits for the action, a gust is silent.
+    const allowed = () => navigator.userActivation?.hasBeenActive !== false;
+    function startFountain() {
+      if (fountain === null || !settings.sound || water !== null) return;
+      if (!allowed()) {
+        waiting.add(startFountain);
+        return;
       }
-    }
-    if (allowed()) playSound('wind');
-  }
-  function fly() {
-    if (flock === null || !canMove(settings, reduced.matches)) return;
-    flock.classList.remove('fly');
-    void (/** @type {HTMLElement} */ (flock).offsetWidth);
-    flock.classList.add('fly');
-  }
-  for (const layer of [...leaves, flock]) {
-    layer?.addEventListener('animationend', (event) => {
-      if (event.target === layer) layer.classList.remove('gust', 'fly');
-    });
-  }
-
-  // One chain of timers for the wind and one for the birds, and only while the tab is seen and
-  // the chain has anything to show or sound: the wind while «Анимации» or «Звуки» are on, the
-  // birds with «Анимации».
-  const clock = {
-    set: (/** @type {() => void} */ go, /** @type {number} */ ms) => setTimeout(go, ms),
-    clear: (/** @type {unknown} */ timer) =>
-      clearTimeout(/** @type {ReturnType<typeof setTimeout>} */ (timer)),
-    now: () => Date.now(),
-  };
-  const wind = leaves.length > 0 ? createChain(gust, GUST, clock) : null;
-  const birds = flock !== null ? createChain(fly, FLOCK, clock) : null;
-  function live() {
-    const seen = !document.hidden;
-    const move = canMove(settings, reduced.matches);
-    if (seen && (move || settings.sound)) wind?.resume();
-    else wind?.pause();
-    if (seen && move) birds?.resume();
-    else birds?.pause();
-  }
-  document.addEventListener('visibilitychange', live);
-  // Motion allowed again: the crowns that have not woken yet wake now, not at the next gust.
-  reduced.addEventListener('change', () => {
-    live();
-    wake();
-  });
-  addEventListener('pagehide', () => {
-    wind?.pause();
-    birds?.pause();
-  });
-  live();
-  startFountain();
-  if (document.readyState === 'complete') wake();
-  else addEventListener('load', wake, { once: true });
-
-  /** Back from the back/forward cache: the settings may have changed meanwhile. */
-  function courtBack() {
-    live();
-    wake();
-    if (!settings.sound) stopFountain();
-    else if (water === null) startFountain();
-    else {
-      setGain(water, 0, 0);
+      const audio = new Audio(fountainAddress(nextFountain(local)));
+      audio.loop = true;
+      // Not there or not playable: silence, nothing tries again.
+      audio.addEventListener('error', () => {
+        if (water?.audio === audio) stopFountain();
+      });
+      water = { audio, ...output(audio, 0) };
       flow(water);
     }
+    function stopFountain() {
+      if (water === null) return;
+      const w = water;
+      water = null;
+      w.audio.pause();
+      w.audio.removeAttribute('src');
+      w.audio.load();
+      w.release();
+    }
+
+    // The frames of the courtyard wait until the page has loaded, so that the map comes first
+    // (M12.5): then the frames always seen, the water and the banners, and the doors; the leaves,
+    // the largest and seen only in a gust, after them. A crown gusts only with its frames loaded.
+    // The address of a layer is the one the CSS gives it once it is awake.
+    const loops = [...document.querySelectorAll('.fx-fountain, .fx-banner, .door')];
+    /** @type {Set<Element>} */
+    const ready = new Set();
+    /**
+     * @param {Element} layer
+     * @returns {Promise<boolean>} whether its frames are there
+     */
+    function frames(layer) {
+      layer.classList.add('wake');
+      const address = /url\("?([^")]+)"?\)/.exec(getComputedStyle(layer).backgroundImage)?.[1];
+      if (address === undefined) return Promise.resolve(false);
+      const image = new Image();
+      image.src = address;
+      return image.decode().then(
+        () => true,
+        () => false,
+      );
+    }
+    let awake = false;
+    function wake() {
+      if (awake || !canMove(settings, reduced.matches)) return;
+      awake = true;
+      Promise.all(loops.map(frames)).then(() => {
+        for (const layer of leaves) frames(layer).then((there) => there && ready.add(layer));
+      });
+    }
+    function gust() {
+      if (canMove(settings, reduced.matches)) {
+        wake();
+        const crowns = [...ready];
+        const crown = crowns[Math.floor(Math.random() * crowns.length)];
+        if (crown !== undefined) {
+          crown.classList.remove('gust');
+          void (/** @type {HTMLElement} */ (crown).offsetWidth);
+          crown.classList.add('gust');
+        }
+      }
+      if (allowed()) playSound('wind');
+    }
+    function fly() {
+      if (flock === null || !canMove(settings, reduced.matches)) return;
+      flock.classList.remove('fly');
+      void (/** @type {HTMLElement} */ (flock).offsetWidth);
+      flock.classList.add('fly');
+    }
+    for (const layer of [...leaves, flock]) {
+      layer?.addEventListener('animationend', (event) => {
+        if (event.target === layer) layer.classList.remove('gust', 'fly');
+      });
+    }
+
+    // One chain of timers for the wind and one for the birds, and only while the tab is seen and
+    // the chain has anything to show or sound: the wind while «Анимации» or «Звуки» are on, the
+    // birds with «Анимации».
+    const clock = {
+      set: (/** @type {() => void} */ go, /** @type {number} */ ms) => setTimeout(go, ms),
+      clear: (/** @type {unknown} */ timer) =>
+        clearTimeout(/** @type {ReturnType<typeof setTimeout>} */ (timer)),
+      now: () => Date.now(),
+    };
+    const wind = leaves.length > 0 ? createChain(gust, GUST, clock) : null;
+    const birds = flock !== null ? createChain(fly, FLOCK, clock) : null;
+    function live() {
+      const seen = !document.hidden;
+      const move = canMove(settings, reduced.matches);
+      if (seen && (move || settings.sound)) wind?.resume();
+      else wind?.pause();
+      if (seen && move) birds?.resume();
+      else birds?.pause();
+    }
+    document.addEventListener('visibilitychange', live, { signal: quit.signal });
+    // Motion allowed again: the crowns that have not woken yet wake now, not at the next gust.
+    reduced.addEventListener(
+      'change',
+      () => {
+        live();
+        wake();
+      },
+      { signal: quit.signal },
+    );
+    addEventListener(
+      'pagehide',
+      () => {
+        wind?.pause();
+        birds?.pause();
+      },
+      { signal: quit.signal },
+    );
+    live();
+    startFountain();
+    if (document.readyState === 'complete') wake();
+    else addEventListener('load', wake, { once: true, signal: quit.signal });
+
+    /** Back from the back/forward cache: the settings may have changed meanwhile. */
+    function back() {
+      live();
+      wake();
+      if (!settings.sound) stopFountain();
+      else if (water === null) startFountain();
+      else {
+        setGain(water, 0, 0);
+        flow(water);
+      }
+    }
+    return {
+      back,
+      stop() {
+        quit.abort();
+        wind?.pause();
+        birds?.pause();
+        stopFountain();
+        awake = true;
+      },
+    };
   }
+  let court = livingCourt();
+  document.addEventListener('hof:view', () => {
+    court.stop();
+    court = livingCourt();
+  });
 }
 
 if (typeof document !== 'undefined') start();

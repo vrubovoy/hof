@@ -82,7 +82,7 @@ describe('Летопись: pages', () => {
       '<a class="tab" href="/saeckel/history" aria-current="page">Летопись</a>',
       '<a class="tab" href="/saeckel/" data-fx="flip-back">Мешки</a>',
       '<h2 class="title">Летопись пока пуста</h2>',
-      `<p class="muted"> ${EMPTY_TEXT} </p>`,
+      `<p class="muted">${EMPTY_TEXT}</p>`,
       '<a class="btn btn-ochre" href="/saeckel/income">Записать доход</a>',
       '<a class="link" href="/saeckel/">К мешкам</a>',
     ]) {
@@ -364,7 +364,8 @@ describe('a record', () => {
     await pool.query('UPDATE pouches SET is_archived = true WHERE id = $1', [old]);
     const res = await get(`/saeckel/operations/${id}`, 'anna');
     assert.equal(res.status, 200);
-    assert.ok(fold(await res.text()).includes('<dt>Из мешка</dt> <dd>Старый</dd>'));
+    // M14.5: a React view, without spaces between tags.
+    assert.match(fold(await res.text()), /<dt>Из мешка<\/dt> ?<dd>Старый<\/dd>/);
   });
 
   test('somebody else’s, a missing one and a wrong id: the same 404', async () => {
@@ -506,12 +507,17 @@ describe('from a record back to the same page of Летопись', () => {
     [...page.matchAll(/<input type="hidden" name="(page|pouch)" value="([^"]*)" \/>/g)].map(
       (m) => `${m[1]}=${m[2]}`,
     );
+  // «Сохранить» of the view of the record (M15.1: JSON); its answer names the way back.
   const save = (id: number, place: Record<string, string>, fields = {}) =>
     post(
-      `/saeckel/operations/${id}`,
+      `/saeckel/data/operations/${id}`,
       { amount: '1,00', date: '', note: '', to: '1', ...place, ...fields },
       'anna',
     );
+  const back = async (res: Response | Promise<Response>) => {
+    const answer = (await (await res).json()) as { back?: string };
+    return answer.back;
+  };
   const remove = (id: number, place: Record<string, string>) =>
     post(`/saeckel/operations/${id}/delete`, place, 'anna');
 
@@ -533,8 +539,8 @@ describe('from a record back to the same page of Летопись', () => {
   test('saved: back to page 3 with the filter, at the record (M13.9)', async () => {
     const { food, id } = await third();
     const res = await save(id, { page: '3', pouch: String(food) }, { to: String(food) });
-    assert.equal(res.status, 303);
-    assert.equal(res.headers.get('location'), `/saeckel/history?pouch=${food}&page=3#op-${id}`);
+    assert.equal(res.status, 200);
+    assert.equal(await back(res), `/saeckel/history?pouch=${food}&page=3#op-${id}`);
   });
 
   test('deleted: back to page 3 with the filter', async () => {
@@ -550,7 +556,7 @@ describe('from a record back to the same page of Летопись', () => {
     const food = await addPouch(1, 'Продукты');
     const id = await addOperation(1, 'assign', 100, { to: food });
     assert.equal(
-      (await save(id, { page: '2' }, { to: String(food) })).headers.get('location'),
+      await back(save(id, { page: '2' }, { to: String(food) })),
       `/saeckel/history?page=2#op-${id}`,
     );
     assert.equal(
@@ -562,13 +568,12 @@ describe('from a record back to the same page of Летопись', () => {
   test('a refused form keeps the place, and so does the next try', async () => {
     const { food, id } = await third();
     const place = { page: '3', pouch: String(food) };
+    // The view stays where it is, with its place; the answer names only the errors.
     const refused = await save(id, place, { amount: 'x', to: String(food) });
     assert.equal(refused.status, 400);
-    const page = await refused.text();
-    assert.equal(wayBack(page), `/saeckel/history?pouch=${food}&amp;page=3#op-${id} Летопись`);
-    assert.deepEqual(hidden(page), ['page=3', `pouch=${food}`, 'page=3', `pouch=${food}`]);
+    assert.deepEqual(Object.keys((await refused.json()) as object), ['errors']);
     const next = await save(id, place, { to: String(food) });
-    assert.equal(next.headers.get('location'), `/saeckel/history?pouch=${food}&page=3#op-${id}`);
+    assert.equal(await back(next), `/saeckel/history?pouch=${food}&page=3#op-${id}`);
   });
 
   test('a record of a pouch in the storeroom: «Летопись» leads back to the place too', async () => {
@@ -584,10 +589,7 @@ describe('from a record back to the same page of Летопись', () => {
     const page = await (await get(`/saeckel/operations/${id}`, 'anna')).text();
     assert.equal(wayBack(page), `/saeckel/history#op-${id} Летопись`);
     assert.deepEqual(hidden(page), []);
-    assert.equal(
-      (await save(id, {}, { to: String(food) })).headers.get('location'),
-      `/saeckel/history#op-${id}`,
-    );
+    assert.equal(await back(save(id, {}, { to: String(food) })), `/saeckel/history#op-${id}`);
   });
 
   // Wrong numbers, somebody else's pouch, a missing one, an address or a path in their place.
@@ -623,8 +625,7 @@ describe('from a record back to the same page of Летопись', () => {
       const page = await opened.text();
       assert.equal(wayBack(page), `/saeckel/history#op-${id} Летопись`);
       assert.deepEqual(hidden(page), []);
-      const saved = await save(id, fields, { to: String(food) });
-      assert.equal(saved.headers.get('location'), `/saeckel/history#op-${id}`);
+      assert.equal(await back(save(id, fields, { to: String(food) })), `/saeckel/history#op-${id}`);
       const deleted = await remove(id, fields);
       assert.equal(deleted.headers.get('location'), '/saeckel/history');
     });

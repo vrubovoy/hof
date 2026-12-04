@@ -6,10 +6,11 @@
     "node": ">=24.12"
   },
   "scripts": {
-    "dev": "node --env-file=.env --watch $(test \"$(uname)\" = Darwin && echo --watch-path=src) src/main.ts",
+    "dev": "node src/build.ts && node --env-file=.env --watch $(test \"$(uname)\" = Darwin && echo --watch-path=src) src/main.ts",
     "test": "node --env-file=.env --test --test-concurrency=1 'src/**/*.test.ts'",
     "format": "prettier --write .",
-    "check": "prettier --check . && eslint . && tsc --noEmit && npm test && docker compose build"
+    "check": "prettier --check . && eslint . && tsc --noEmit && tsc --noEmit -p src/web && node src/build.ts && npm test && docker compose build",
+    "build": "node src/build.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.4",
@@ -17,10 +18,18 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@tanstack/react-query": "^5.108.4",
     "@types/node": "^24.19.1",
     "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.12.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.9.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.7",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.1"
   }
