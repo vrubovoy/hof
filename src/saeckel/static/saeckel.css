@@ -92,6 +92,11 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Q45: a page put into the back/forward cache shows no old balance until it has loaded anew. */
+html.stale body > * {
+  visibility: hidden;
+}
+
 /* бумага: пятна тона (multiply) поверх бесшовной плитки; размеры не кратны, повтор не виден */
 body {
   margin: 0;
