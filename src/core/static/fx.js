@@ -1249,9 +1249,21 @@ function start() {
     });
   }
 
+  // ---- Q45: a page of Säckel shows money, and another tab may have written since it was put
+  // away. It goes into the back/forward cache hidden and, back from it, asks the server again, so
+  // no old balance is ever seen.
+  const money = location.pathname.startsWith('/saeckel/');
+  addEventListener('pagehide', (event) => {
+    if (money && event.persisted) root.classList.add('stale');
+  });
+
   // ---- back from the back/forward cache: the page is as it was left, the world may not be.
   addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
+    if (money) {
+      location.reload();
+      return;
+    }
     guard.reset();
     // As before it left: light, in its place, the doors closed, no way out on (M12.15).
     stopSliding();

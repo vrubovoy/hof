@@ -333,6 +333,7 @@ async function openChambers({
   elements = {},
   fetching = true,
   blocked = false,
+  path = '/',
 }: {
   settings?: Settings | null;
   phone?: boolean;
@@ -345,6 +346,8 @@ async function openChambers({
   elements?: Record<string, FakeElement>;
   fetching?: boolean;
   blocked?: boolean;
+  // The path of the page: Säckel pages load anew from the back/forward cache (Q45).
+  path?: string;
 } = {}) {
   FakeAudio.made = [];
   FakeAudio.refuse = false;
@@ -371,6 +374,7 @@ async function openChambers({
   const forms: FakeForm[] = [];
   const assigned: string[] = [];
   const replaced: string[] = [];
+  const reloads = { count: 0 };
   // The requests of fetch (M11.6, M12.15), each waiting until the test answers it: a status (0 is
   // the redirect fetch cannot read) or an error of the network.
   const net: {
@@ -468,7 +472,8 @@ async function openChambers({
     location: {
       assign: (address: string) => void assigned.push(address),
       replace: (address: string) => void replaced.push(address),
-      pathname: '/',
+      reload: () => void (reloads.count += 1),
+      pathname: path,
       search: '',
     },
     fetch: fetching ? fakeFetch : undefined,
@@ -584,6 +589,7 @@ async function openChambers({
     local,
     net,
     replaced,
+    reloads,
   };
 }
 
@@ -1052,6 +1058,25 @@ describe('fx.js in a page: the way out through the gate (M12.15)', () => {
     assert.equal(court.inner.style.transformOrigin, '');
     assert.equal(send(logout).defaultPrevented, true, 'a new way out');
     assert.deepEqual(asked(net), ['POST /logout', 'GET /session', 'POST /logout']);
+  });
+
+  test('a page of Säckel (Q45) goes into the cache hidden and loads anew from it', async () => {
+    const { root, hide, backFromCache, reloads } = await openChambers({
+      settings: { anim: true },
+      path: '/saeckel/pouches/1',
+    });
+    hide();
+    assert.ok(root.classList.contains('stale'), 'no old balance shows on the way back');
+    backFromCache();
+    assert.equal(reloads.count, 1);
+  });
+
+  test('a page of Core back from the cache (Q45) stays as it is', async () => {
+    const { root, hide, backFromCache, reloads } = await openChambers({ settings: { anim: true } });
+    hide();
+    backFromCache();
+    assert.equal(reloads.count, 0);
+    assert.ok(!root.classList.contains('stale'));
   });
 
   test('the watch of the session (M11.6) leads nowhere while the page goes out', async (t: TestContext) => {
